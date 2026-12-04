@@ -1,18 +1,20 @@
 :root {
-  --bg-abyss: #09060d;
-  --bg-cavern: #120c18;
-  --bg-panel: #181122;
-  --border-iron: #3a2b4d;
-  --border-gold: #c98a1e;
-  --crimson: #c81d25;
-  --crimson-dark: #7a0c12;
+  --bg-void: #09060d;
+  --bg-panel: #140e1d;
+  --bg-panel-alt: #1c1429;
   --gold: #f4b41a;
   --gold-bright: #ffe680;
+  --gold-dark: #9c6b08;
+  --crimson: #e63946;
+  --crimson-dark: #7a0c12;
   --emerald: #2ec4b6;
-  --text-main: #f3ece7;
-  --text-dim: #a396b0;
   --parchment: #e7d3a7;
-  --parchment-ink: #261708;
+  --parchment-ink: #2b1a0c;
+  --text-main: #f5efe6;
+  --text-dim: #a99bb8;
+  --border-iron: #3b2d4f;
+  /* Variável preparada para a imagem de fundo do Perfil */
+  --profile-bg-image: none;
 }
 
 * {
@@ -23,54 +25,34 @@
 
 html {
   scroll-behavior: smooth;
+  background-color: var(--bg-void);
 }
 
 body {
-  background-color: var(--bg-abyss);
-  background-image:
-    radial-gradient(circle at 78% 24%, rgba(200, 29, 37, 0.16), transparent 46%),
-    radial-gradient(circle at 12% 45%, rgba(46, 196, 182, 0.10), transparent 45%),
-    repeating-linear-gradient(
-      0deg,
-      rgba(255, 255, 255, 0.015) 0px,
-      rgba(255, 255, 255, 0.015) 2px,
-      transparent 2px,
-      transparent 6px
-    );
+  background: radial-gradient(circle at 50% 15%, #191026 0%, var(--bg-void) 65%);
   color: var(--text-main);
   font-family: 'VT323', monospace;
-  font-size: 20px;
+  font-size: 21px;
   overflow-x: hidden;
   min-height: 100vh;
-}
-
-canvas {
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
 }
 
 .hidden {
   display: none !important;
 }
 
-/* Aura de Tocha seguindo o cursor */
+/* Aura da Tocha */
 #torchAura {
   position: fixed;
-  width: 440px;
-  height: 440px;
+  width: 340px;
+  height: 340px;
   border-radius: 50%;
+  background: radial-gradient(circle, rgba(244, 180, 26, 0.13) 0%, rgba(230, 57, 70, 0.05) 45%, transparent 72%);
   pointer-events: none;
   transform: translate(-50%, -50%);
-  background: radial-gradient(
-    circle,
-    rgba(244, 180, 26, 0.11) 0%,
-    rgba(200, 29, 37, 0.05) 42%,
-    transparent 70%
-  );
   z-index: 2;
 }
 
-/* Pilares da Masmorra com Runas Reveláveis */
 .dungeon-pillars {
   position: fixed;
   inset: 0;
@@ -82,83 +64,84 @@ canvas {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 64px;
-  background: linear-gradient(90deg, #060409, #120d1a 50%, #07050a);
-  border-left: 2px solid #1e1629;
-  border-right: 2px solid #1e1629;
-  opacity: 0.7;
+  width: 36px;
+  background: repeating-linear-gradient(
+    180deg,
+    #110c18 0px,
+    #110c18 44px,
+    #08050c 44px,
+    #08050c 48px
+  );
+  border-right: 3px solid #221830;
 }
 
-.left-pillar { left: 14px; }
-.right-pillar { right: 14px; }
+.left-pillar {
+  left: 0;
+}
+
+.right-pillar {
+  right: 0;
+  border-right: none;
+  border-left: 3px solid #221830;
+}
 
 .secret-rune {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 24px;
-  color: var(--gold);
-  opacity: 0.08;
-  text-shadow: 0 0 12px var(--gold);
-  transition: opacity 0.25s, transform 0.25s;
+  font-size: 18px;
+  color: rgba(46, 196, 182, 0.08);
+  transition: color 0.3s, text-shadow 0.3s;
 }
 
 .secret-rune.lit {
-  opacity: 0.95;
-  transform: translateX(-50%) scale(1.2);
+  color: var(--emerald);
+  text-shadow: 0 0 10px var(--emerald);
 }
 
-#worldCanvas {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  pointer-events: none;
-  z-index: 15;
-}
-
-/* Cabeçalho */
+/* Cabeçalho Pixel Art */
 .pixel-header {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100%;
+  right: 0;
   height: 68px;
-  background: linear-gradient(180deg, #160f21 0%, #0d0914 100%);
+  background: rgba(12, 8, 18, 0.94);
   border-bottom: 4px solid var(--border-iron);
-  box-shadow: 0 4px 0 #040206, 0 8px 24px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 4px 0 #000;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 32px;
-  z-index: 30;
+  padding: 0 36px;
+  z-index: 35;
 }
 
 .logo {
   font-family: 'Press Start 2P', monospace;
-  font-size: 14px;
+  font-size: 16px;
+  letter-spacing: 1px;
   display: flex;
   align-items: center;
   gap: 8px;
-  text-shadow: 2px 2px 0 #000;
+  text-shadow: 3px 3px 0 #000;
+  cursor: pointer;
 }
 
 .logo-d20 {
-  color: var(--crimson);
-  font-size: 18px;
+  color: var(--gold);
+  font-size: 20px;
 }
 
 .logo .accent {
-  color: var(--gold);
+  color: var(--crimson);
 }
 
 .logo-sub {
-  font-family: 'Press Start 2P', monospace;
-  font-size: 8px;
-  background: var(--crimson-dark);
-  border: 2px solid var(--crimson);
+  font-size: 9px;
+  background: #231833;
+  border: 2px solid var(--gold);
+  color: var(--gold);
   padding: 3px 6px;
-  color: #fff;
 }
 
 .pixel-nav {
@@ -169,110 +152,121 @@ canvas {
 
 .nav-link {
   font-family: 'Press Start 2P', monospace;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-dim);
   text-decoration: none;
-  position: relative;
-  padding: 8px 2px;
-  transition: color 0.15s;
+  padding: 8px 4px;
+  border-bottom: 3px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
 }
 
 .nav-link:hover,
 .nav-link.active {
   color: var(--gold);
+  border-bottom-color: var(--gold);
 }
 
-/* Botões Pixel Art */
+/* Botões Pixelados */
 .pixel-btn {
   font-family: 'Press Start 2P', monospace;
-  font-size: 9px;
-  padding: 10px 14px;
+  font-size: 10px;
+  padding: 11px 16px;
   border: 3px solid #000;
   cursor: pointer;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  box-shadow:
-    inset -2px -2px 0 rgba(0, 0, 0, 0.4),
-    inset 2px 2px 0 rgba(255, 255, 255, 0.22),
-    0 3px 0 #000;
-  transition: transform 0.08s, filter 0.15s;
+  gap: 8px;
+  transition: transform 0.08s;
 }
 
-.pixel-btn:hover:not(:disabled) {
-  filter: brightness(1.1);
-}
-
-.pixel-btn:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #000;
+.pixel-btn:active {
+  transform: translateY(3px);
 }
 
 .pixel-btn:disabled {
-  opacity: 0.4;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
 .btn-gold {
-  background: linear-gradient(180deg, #ffd147, #d99116);
+  background: var(--gold);
   color: #1c1100;
+  box-shadow: inset -3px -3px 0 var(--gold-dark), inset 3px 3px 0 var(--gold-bright), 0 4px 0 #000;
+}
+
+.btn-profile-active {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
 }
 
 .btn-crimson {
-  background: linear-gradient(180deg, #e02835, #9c111b);
+  background: var(--crimson);
   color: #fff;
+  box-shadow: inset -3px -3px 0 var(--crimson-dark), inset 3px 3px 0 #ff7582, 0 4px 0 #000;
 }
 
 .btn-ghost {
-  background: #1c1429;
-  border-color: var(--border-iron);
+  background: #211730;
   color: var(--text-main);
+  box-shadow: inset -3px -3px 0 #120c1c, inset 3px 3px 0 #37284f, 0 4px 0 #000;
 }
 
 .btn-parchment {
-  background: #b5834b;
-  color: #1f1205;
-  font-size: 9px;
+  background: #c99e67;
+  color: #241304;
+  box-shadow: inset -3px -3px 0 #8a6232, inset 3px 3px 0 #ebd0a7, 0 4px 0 #000;
 }
 
 .btn-whatsapp {
-  background: linear-gradient(180deg, #2ee673, #1da851);
-  color: #05210f;
-  margin-top: 10px;
+  background: #25d366;
+  color: #052611;
+  box-shadow: inset -3px -3px 0 #15803d, inset 3px 3px 0 #6ee7b7, 0 4px 0 #000;
+  margin-top: 14px;
 }
 
 .full-width {
   width: 100%;
 }
 
+/* Canvas da Árvore e Cobra */
+#worldCanvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+}
+
 /* Dado d20 Flutuante */
 .d20-widget {
   position: fixed;
-  right: 24px;
   bottom: 24px;
-  z-index: 28;
-  background: #171024;
+  right: 48px;
+  z-index: 25;
+  background: #181024;
   border: 3px solid var(--gold);
-  box-shadow: 0 5px 0 #000, 0 0 18px rgba(244, 180, 26, 0.25);
-  padding: 9px 12px;
+  box-shadow: 0 5px 0 #000;
+  padding: 10px 14px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  color: var(--text-main);
+  gap: 5px;
 }
 
 .d20-shape {
-  font-family: 'Press Start 2P', monospace;
-  font-size: 14px;
-  color: var(--gold-bright);
+  width: 40px;
+  height: 40px;
   background: var(--crimson);
-  border: 2px solid #000;
-  padding: 7px 9px;
-  clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+  border: 3px solid #000;
+  box-shadow: inset 2px 2px 0 #ff7582, inset -2px -2px 0 var(--crimson-dark);
+  color: #fff;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .d20-widget.rolling .d20-shape {
@@ -280,8 +274,8 @@ canvas {
 }
 
 @keyframes d20Spin {
-  0% { transform: rotate(0deg) scale(1.1); }
-  50% { transform: rotate(180deg) scale(1.25); }
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.2); background: var(--gold); color: #000; }
   100% { transform: rotate(360deg) scale(1); }
 }
 
@@ -291,46 +285,49 @@ canvas {
   color: var(--gold);
 }
 
-/* Landing Page */
+/* Estrutura Principal (Landing Page) */
 main {
   position: relative;
   z-index: 10;
-  padding-left: 115px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 68px 46px 60px 135px;
 }
 
 section {
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 100px 28px 75px;
+  min-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 46px 0;
 }
 
 .section-header {
   text-align: center;
-  margin-bottom: 38px;
+  margin-bottom: 32px;
 }
 
 .section-rune {
   font-family: 'Press Start 2P', monospace;
   font-size: 9px;
-  color: var(--crimson);
+  color: var(--emerald);
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .section-title {
   font-family: 'Press Start 2P', monospace;
-  font-size: 19px;
+  font-size: 21px;
   color: var(--gold);
-  text-shadow: 3px 3px 0 #000;
+  text-shadow: 4px 4px 0 #000;
 }
 
+/* Hero Section */
 .hero-section {
-  min-height: 100vh;
   display: grid;
   grid-template-columns: 1fr 1.15fr;
   align-items: center;
-  gap: 20px;
-  padding-top: 90px;
+  gap: 28px;
 }
 
 .campaign-badge {
@@ -370,6 +367,13 @@ section {
 .gold-shimmer {
   background: linear-gradient(90deg, #d99116, #ffe680, #f4b41a);
   -webkit-background-clip: text;
+  .gold-shimmer {
+  background: linear-gradient(90deg, #d99116, #ffe680, #f4b41a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(3px 3px 0 #000);
+}
   -webkit-text-fill-color: transparent;
   filter: drop-shadow(3px 3px 0 #000);
 }
@@ -630,47 +634,66 @@ section {
 }
 
 /* =========================================================
-   TELA 2: PÁGINA DE PERFIL DO AVENTUREIRO (PÓS-LOGIN)
+   TELA 2: DASHBOARD DO PERFIL (ENXUTO & MODULAR)
    ========================================================= */
-.profile-section {
+.profile-dashboard {
   position: relative;
   z-index: 20;
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 92px 24px 70px;
-  padding-left: 115px;
+  max-width: none;
+  min-height: 100vh;
+  padding: 92px 28px 60px 115px;
 }
 
-.profile-hero-card {
-  max-width: none;
+.profile-bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--profile-bg-image);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.28;
+  pointer-events: none;
+}
+
+.dashboard-container {
+  max-width: 1060px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.dash-identity-bar {
+  background: rgba(20, 14, 29, 0.92);
+  border: 3px solid var(--border-iron);
+  box-shadow: 0 6px 0 #000;
+  padding: 18px 22px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 20px;
+  gap: 16px;
   flex-wrap: wrap;
-  margin-bottom: 24px;
-  text-align: left;
-  border-color: var(--gold);
 }
 
-.profile-identity {
+.dash-user-left {
   display: flex;
   align-items: center;
-  gap: 20px;
-  flex-wrap: wrap;
+  gap: 16px;
 }
 
 .profile-avatar-box {
-  width: 84px;
-  height: 84px;
-  border: 4px solid var(--gold);
+  width: 68px;
+  height: 68px;
+  border: 3px solid var(--gold);
   background: #0d0914;
-  box-shadow: 0 4px 0 #000;
+  box-shadow: 0 3px 0 #000;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 38px;
+  font-size: 32px;
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .profile-avatar-box img {
@@ -680,10 +703,50 @@ section {
   image-rendering: pixelated;
 }
 
-.profile-fields {
+.dash-username {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 15px;
+  color: var(--gold-bright);
+  margin-bottom: 4px;
+}
+
+.dash-email {
+  font-size: 18px;
+  color: var(--text-dim);
+}
+
+.dash-user-actions {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+}
+
+.dash-drawer {
+  background: rgba(16, 11, 24, 0.96);
+  border: 3px solid var(--gold);
+  box-shadow: 0 6px 0 #000;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+
+.drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.drawer-header h4 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  color: var(--gold);
+}
+
+.edit-profile-grid {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
 }
 
 .profile-name-row {
@@ -694,114 +757,149 @@ section {
 
 .profile-name-row input {
   background: #09060d;
-  border: 3px solid var(--border-iron);
+  border: 2px solid var(--border-iron);
   color: var(--gold-bright);
   font-family: 'Press Start 2P', monospace;
-  font-size: 12px;
-  padding: 10px 12px;
+  font-size: 11px;
+  padding: 9px 12px;
   outline: none;
 }
 
-.profile-avatar-upload {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.profile-columns {
+.dash-modules-grid {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 24px;
-  align-items: start;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
 }
 
-.hub-panel {
-  max-width: none;
-  text-align: left;
-}
-
-.panel-title-bar {
+.dash-module-card {
+  background: rgba(20, 14, 29, 0.92);
+  border: 3px solid var(--border-iron);
+  box-shadow: 0 5px 0 #000;
+  padding: 18px 20px;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
+  gap: 16px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text-main);
+  transition: border-color 0.15s, transform 0.08s;
 }
 
-.panel-title-bar h3 {
+.dash-module-card:hover {
+  border-color: var(--gold);
+}
+
+.dash-module-card.active {
+  border-color: var(--gold);
+  background: linear-gradient(180deg, #241836 0%, #160f21 100%);
+}
+
+.module-icon {
+  font-size: 30px;
+  background: #0d0914;
+  border: 2px solid var(--border-iron);
+  width: 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dash-module-card.active .module-icon {
+  border-color: var(--gold);
+}
+
+.module-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.module-title-row h3 {
   font-family: 'Press Start 2P', monospace;
   font-size: 12px;
   color: var(--gold);
 }
 
+.module-info p {
+  font-size: 18px;
+  color: var(--text-dim);
+  line-height: 1.25;
+}
+
 .mini-badge {
   font-family: 'Press Start 2P', monospace;
-  font-size: 9px;
+  font-size: 8px;
   background: var(--crimson-dark);
   border: 2px solid var(--crimson);
-  padding: 4px 8px;
+  padding: 3px 7px;
   color: #fff;
 }
 
-.card-desc {
-  color: var(--text-dim);
-  font-size: 19px;
-  margin-bottom: 14px;
+.dash-workspace-box {
+  background: rgba(18, 12, 26, 0.94);
+  border: 3px solid var(--border-iron);
+  box-shadow: 0 8px 0 #000;
+  padding: 22px;
 }
 
-.hub-sub-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-
-.compact-form {
-  gap: 11px !important;
-}
-
-.two-inputs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.list-divider {
-  font-family: 'Press Start 2P', monospace;
-  font-size: 8px;
-  color: var(--emerald);
-  margin: 18px 0 10px;
-  padding-bottom: 6px;
+.workspace-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+  margin-bottom: 16px;
   border-bottom: 2px dashed #2e2240;
 }
 
-.hub-list {
+.workspace-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 13px;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+
+.workspace-sub {
+  font-size: 18px;
+  color: var(--text-dim);
+}
+
+.toolbar-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dash-cards-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  max-height: 310px;
-  overflow-y: auto;
+  gap: 12px;
 }
 
 .hub-item-card {
   background: #0e0a16;
   border: 2px solid #2e2240;
-  padding: 10px 12px;
+  padding: 12px 14px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .hub-item-info {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .hub-thumb {
-  width: 42px;
-  height: 42px;
+  width: 46px;
+  height: 46px;
   border: 2px solid var(--gold);
   background: #1b1329;
   display: flex;
@@ -822,14 +920,14 @@ section {
 
 .hub-item-title {
   font-family: 'Press Start 2P', monospace;
-  font-size: 9px;
+  font-size: 10px;
   color: var(--text-main);
   display: block;
   margin-bottom: 4px;
 }
 
 .hub-item-meta {
-  font-size: 17px;
+  font-size: 18px;
   color: var(--text-dim);
 }
 
@@ -839,7 +937,7 @@ section {
   padding: 3px 6px;
   border: 1px solid #000;
   display: inline-block;
-  margin-right: 4px;
+  margin-right: 6px;
 }
 
 .status-approved { background: #2ec4b6; color: #051f1c; }
@@ -849,8 +947,43 @@ section {
 .hub-item-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
+  gap: 8px;
+}
+
+.modal-divider-actions {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 2px dashed #2e2240;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.compact-form {
+  gap: 11px !important;
+}
+
+.two-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.list-divider {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: var(--emerald);
+  margin: 14px 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 2px dashed #2e2240;
+}
+
+.hub-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 310px;
+  overflow-y: auto;
 }
 
 /* =========================================================
@@ -867,7 +1000,6 @@ section {
   flex-direction: column;
 }
 
-/* Barra Superior Compacta com até 10 Jogadores */
 .vtt-top-players-bar {
   height: 48px;
   background: #120c1c;
@@ -914,7 +1046,6 @@ section {
   background: #1b1329;
   border: 2px solid var(--border-iron);
   padding: 3px 8px 3px 4px;
-  position: relative;
 }
 
 .player-chip-slot.is-gm {
@@ -950,7 +1081,6 @@ section {
   white-space: nowrap;
 }
 
-/* Alerta Global */
 .global-alert {
   position: fixed;
   top: 58px;
@@ -976,7 +1106,6 @@ section {
 }
 .global-alert p { font-size: 18px; color: #fff; }
 
-/* Grid Principal da Mesa: Menu Lateral Agrupado + Painel Esq + Mapa Grande + Painel Dir */
 .vtt-layout {
   flex: 1;
   display: grid;
@@ -984,7 +1113,6 @@ section {
   overflow: hidden;
 }
 
-/* Menu Lateral Agrupado (substitui o antigo menu no topo) */
 .vtt-grouped-dock {
   background: #0d0915;
   border-right: 3px solid var(--border-iron);
@@ -1014,7 +1142,6 @@ section {
   font-family: 'Press Start 2P', monospace;
   font-size: 6px;
   color: var(--text-dim);
-  letter-spacing: 0.5px;
 }
 
 .dock-btn {
@@ -1031,7 +1158,6 @@ section {
   align-items: center;
   gap: 5px;
   position: relative;
-  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.15);
 }
 
 .dock-btn:hover {
@@ -1050,9 +1176,7 @@ section {
   color: var(--gold-bright);
 }
 
-.dock-icon {
-  font-size: 16px;
-}
+.dock-icon { font-size: 16px; }
 
 .dock-notif {
   position: absolute;
@@ -1070,7 +1194,6 @@ section {
   animation: blink 0.8s infinite;
 }
 
-/* Barras Laterais Compactas */
 .vtt-sidebar {
   background: #110b19;
   border-right: 3px solid var(--border-iron);
@@ -1134,7 +1257,6 @@ section {
   width: 100%;
 }
 
-/* Lista Rápida de Heróis Pré-Criados na Mesa */
 .quick-chars-list {
   display: flex;
   flex-direction: column;
@@ -1160,7 +1282,6 @@ section {
   white-space: nowrap;
 }
 
-/* Palco Central do Tabuleiro (Maximizado + Grade Menor 28px) */
 .vtt-board-wrapper {
   background: #060409;
   padding: 8px;
@@ -1210,7 +1331,6 @@ section {
 
 .empty-map-msg span { font-size: 32px; margin-bottom: 6px; }
 
-/* Quadrados menores da métrica da mesa (28px x 28px) */
 .vtt-grid-overlay {
   position: absolute;
   inset: 0;
@@ -1226,7 +1346,6 @@ section {
   inset: 0;
 }
 
-/* Tokens Proporcionais ao Grid Tático */
 .map-token {
   position: absolute;
   width: 48px;
@@ -1312,7 +1431,6 @@ section {
   z-index: 8;
 }
 
-/* Dados & Chat Compacto com Botão Apagar */
 .dice-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1386,7 +1504,7 @@ section {
 }
 
 /* =========================================================
-   MODAIS (MENSAGENS, MESA, GALERIA 30 IMGS, GRIMÓRIO, LOGIN)
+   MODAIS
    ========================================================= */
 .modal-backdrop {
   position: fixed;
@@ -1532,7 +1650,6 @@ section {
   border-color: var(--gold);
 }
 
-/* Link de Convite & Quota Galeria */
 .invite-share-strip {
   background: #0c0812;
   border: 2px solid var(--border-iron);
@@ -1621,7 +1738,6 @@ section {
   font-size: 7px;
 }
 
-/* Grimório */
 .grimoire-modal-box { max-width: 620px; }
 .grimoire-nav-bar {
   display: flex;
@@ -1688,12 +1804,13 @@ section {
 
 @media (max-width: 980px) {
   .hero-section,
-  .profile-columns,
+  .dash-modules-grid,
+  .two-inputs,
   .parchment-grid {
     grid-template-columns: 1fr;
   }
   main,
-  .profile-section {
+  .profile-dashboard {
     padding-left: 72px;
   }
   .vtt-layout {

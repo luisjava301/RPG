@@ -15,7 +15,6 @@ const supabaseClient =
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY.trim())
     : null;
 
-// Captura código de convite se alguém abrir ?invite=CODIGO
 const urlParams = new URLSearchParams(window.location.search);
 let pendingInviteCodeFromUrl = (urlParams.get('invite') || '').trim().toUpperCase();
 
@@ -65,10 +64,68 @@ window.addEventListener('scroll', () => {
   scrollTimer = setTimeout(() => {
     isScrolling = false;
   }, 180);
+  updateNavHighlightOnScroll();
 });
 
 // =========================================================
-// 2. COVIL DO DRAGÃO & MONTANHA DE OURO
+// 2. NAVEGAÇÃO ATIVA (HOME / SOBRE / CONTATO / MEU PERFIL)
+// =========================================================
+const navLinks = document.querySelectorAll('.nav-link');
+const openLoginBtn = document.getElementById('openLoginBtn');
+const logoHomeBtn = document.getElementById('logoHomeBtn');
+const mainEl = document.getElementById('mainContainer');
+const profileHub = document.getElementById('profileHub');
+const floatingD20 = document.getElementById('floatingD20');
+
+function setActiveNavTarget(targetName) {
+  navLinks.forEach((link) => {
+    link.classList.toggle('active', link.dataset.nav === targetName);
+  });
+  openLoginBtn.classList.toggle('btn-profile-active', targetName === 'perfil');
+}
+
+function goToLandingSection(sectionId) {
+  profileHub.classList.add('hidden');
+  vttWorkspace.classList.add('hidden');
+  mainHeader.classList.remove('hidden');
+  worldCanvas.classList.remove('hidden');
+  mainEl.classList.remove('hidden');
+  floatingD20.classList.remove('hidden');
+
+  setActiveNavTarget(sectionId);
+  const el = document.getElementById(sectionId);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
+document.querySelectorAll('[data-nav]').forEach((el) => {
+  el.addEventListener('click', (e) => {
+    e.preventDefault();
+    const target = el.dataset.nav;
+    goToLandingSection(target);
+  });
+});
+
+logoHomeBtn.addEventListener('click', () => goToLandingSection('home'));
+
+function updateNavHighlightOnScroll() {
+  if (mainEl.classList.contains('hidden')) return;
+  const scrollPos = window.scrollY + 240;
+  const sections = ['home', 'sobre', 'contato'];
+  let current = 'home';
+
+  for (const id of sections) {
+    const sec = document.getElementById(id);
+    if (sec && scrollPos >= sec.offsetTop) {
+      current = id;
+    }
+  }
+  setActiveNavTarget(current);
+}
+
+// =========================================================
+// 3. COVIL DO DRAGÃO & MONTANHA DE OURO
 // =========================================================
 const dragonCanvas = document.getElementById('dragonCanvas');
 const dCtx = dragonCanvas.getContext('2d');
@@ -139,10 +196,9 @@ dragonCanvas.addEventListener('click', () => triggerDragonRoar());
 function triggerDragonRoar() {
   fireTimer = 55;
   mouse.moving = true;
-  const main = document.getElementById('mainContainer');
-  main.classList.remove('shake-screen');
-  void main.offsetWidth;
-  main.classList.add('shake-screen');
+  mainEl.classList.remove('shake-screen');
+  void mainEl.offsetWidth;
+  mainEl.classList.add('shake-screen');
 }
 
 function drawDragonHoardScene() {
@@ -292,7 +348,7 @@ function drawDragonHoardScene() {
 }
 
 // =========================================================
-// 3. ÁRVORE ÉLFICA + COBRA COM Z-ORDER + SALTO AO CONTATO
+// 4. ÁRVORE ÉLFICA + COBRA COM Z-ORDER + SALTO AO CONTATO
 // =========================================================
 const worldCanvas = document.getElementById('worldCanvas');
 const wCtx = worldCanvas.getContext('2d');
@@ -327,7 +383,7 @@ function drawElvenWorld() {
 
   const contactCard = document.getElementById('contactCard');
   const cardRect = contactCard.getBoundingClientRect();
-  const mainVisible = !document.getElementById('mainContainer').classList.contains('hidden');
+  const mainVisible = !mainEl.classList.contains('hidden');
   const perchedOnContact = mainVisible && progress > 0.85 && cardRect.top < worldCanvas.height - 90;
 
   let targetHeadX, targetHeadY;
@@ -449,7 +505,7 @@ function mainLoop() {
 mainLoop();
 
 // =========================================================
-// 4. TOMO ILUSTRADO (SEÇÃO SOBRE)
+// 5. TOMO ILUSTRADO (SEÇÃO SOBRE)
 // =========================================================
 const tomePages = [
   {
@@ -562,9 +618,8 @@ nextPageBtn.addEventListener('click', () => {
 renderTome();
 
 // =========================================================
-// 5. DADO d20 FLUTUANTE INTERATIVO
+// 6. DADO d20 FLUTUANTE INTERATIVO
 // =========================================================
-const floatingD20 = document.getElementById('floatingD20');
 const d20Shape = floatingD20.querySelector('.d20-shape');
 const d20Label = document.getElementById('d20Label');
 
@@ -583,10 +638,9 @@ floatingD20.addEventListener('click', () => {
   } else if (roll === 1) {
     d20Label.textContent = 'FALHA! 1';
     d20Label.style.color = '#e63946';
-    const main = document.getElementById('mainContainer');
-    main.classList.remove('shake-screen');
-    void main.offsetWidth;
-    main.classList.add('shake-screen');
+    mainEl.classList.remove('shake-screen');
+    void mainEl.offsetWidth;
+    mainEl.classList.add('shake-screen');
   } else {
     d20Label.textContent = `TIROU ${roll}`;
     d20Label.style.color = '#2ec4b6';
@@ -594,10 +648,9 @@ floatingD20.addEventListener('click', () => {
 });
 
 // =========================================================
-// 6. AUTENTICAÇÃO & PÁGINA DE PERFIL (PÓS-LOGIN)
+// 7. AUTENTICAÇÃO & DASHBOARD DO PERFIL
 // =========================================================
 const loginModal = document.getElementById('loginModal');
-const openLoginBtn = document.getElementById('openLoginBtn');
 const heroStartBtn = document.getElementById('heroStartBtn');
 const closeLoginBtn = document.getElementById('closeLoginBtn');
 const loginForm = document.getElementById('loginForm');
@@ -610,26 +663,44 @@ const confirmPasswordGroup = document.getElementById('confirmPasswordGroup');
 const authConfirmPasswordInput = document.getElementById('authConfirmPasswordInput');
 
 const mainHeader = document.getElementById('mainHeader');
-const mainEl = document.getElementById('mainContainer');
-const profileHub = document.getElementById('profileHub');
 const logoutBtn = document.getElementById('logoutBtn');
 
 const profileAvatarImg = document.getElementById('profileAvatarImg');
 const profileAvatarFallback = document.getElementById('profileAvatarFallback');
+const profileNameDisplay = document.getElementById('profileNameDisplay');
+const profileEmailLabel = document.getElementById('profileEmailLabel');
+
+const toggleEditProfileBtn = document.getElementById('toggleEditProfileBtn');
+const closeEditProfileBtn = document.getElementById('closeEditProfileBtn');
+const editProfileDrawer = document.getElementById('editProfileDrawer');
 const profileDisplayNameInput = document.getElementById('profileDisplayNameInput');
 const saveProfileBtn = document.getElementById('saveProfileBtn');
 const profileAvatarInput = document.getElementById('profileAvatarInput');
-const profileEmailLabel = document.getElementById('profileEmailLabel');
 
-const subTabJoinBtn = document.getElementById('subTabJoinBtn');
-const subTabCreateBtn = document.getElementById('subTabCreateBtn');
-const joinCampaignForm = document.getElementById('joinCampaignForm');
+const dashTabCampaigns = document.getElementById('dashTabCampaigns');
+const dashTabCharacters = document.getElementById('dashTabCharacters');
+const campaignsModuleView = document.getElementById('campaignsModuleView');
+const charactersModuleView = document.getElementById('charactersModuleView');
+
+const openCreateCampaignDrawerBtn = document.getElementById('openCreateCampaignDrawerBtn');
+const closeCreateCampaignBtn = document.getElementById('closeCreateCampaignBtn');
+const createCampaignDrawer = document.getElementById('createCampaignDrawer');
 const createCampaignForm = document.getElementById('createCampaignForm');
+
+const openJoinCampaignDrawerBtn = document.getElementById('openJoinCampaignDrawerBtn');
+const closeJoinCampaignBtn = document.getElementById('closeJoinCampaignBtn');
+const joinCampaignDrawer = document.getElementById('joinCampaignDrawer');
+const joinCampaignForm = document.getElementById('joinCampaignForm');
+
 const joinCharSelect = document.getElementById('joinCharSelect');
 const myCampaignsList = document.getElementById('myCampaignsList');
 const campaignsCountBadge = document.getElementById('campaignsCountBadge');
 
+const openCreateCharDrawerBtn = document.getElementById('openCreateCharDrawerBtn');
+const closeCreateCharBtn = document.getElementById('closeCreateCharBtn');
+const createCharacterDrawer = document.getElementById('createCharacterDrawer');
 const createCharacterForm = document.getElementById('createCharacterForm');
+
 const myCharactersList = document.getElementById('myCharactersList');
 const charsCountBadge = document.getElementById('charsCountBadge');
 
@@ -637,9 +708,10 @@ let authMode = 'login';
 let currentUser = null;
 let userProfile = { display_name: 'Aventureiro', avatar_url: null };
 let userCharacters = [];
+let userMembershipsCache = [];
 let selectedCampaign = null;
 
-function openAuthModal() {
+function openAuthOrProfile() {
   if (currentUser) {
     showProfileHub(currentUser);
     return;
@@ -647,8 +719,8 @@ function openAuthModal() {
   loginModal.classList.remove('hidden');
 }
 
-openLoginBtn.addEventListener('click', openAuthModal);
-heroStartBtn.addEventListener('click', openAuthModal);
+openLoginBtn.addEventListener('click', openAuthOrProfile);
+heroStartBtn.addEventListener('click', openAuthOrProfile);
 closeLoginBtn.addEventListener('click', () => loginModal.classList.add('hidden'));
 
 loginModal.addEventListener('click', (e) => {
@@ -736,17 +808,23 @@ async function showProfileHub(user) {
   loginModal.classList.add('hidden');
   profileHub.classList.remove('hidden');
 
-  document.querySelectorAll('.landing-only').forEach((el) => el.classList.add('hidden'));
+  setActiveNavTarget('perfil');
   openLoginBtn.innerHTML = `<span class="btn-icon">🧙</span> Meu Perfil`;
   profileEmailLabel.textContent = user.email || '';
+
+  editProfileDrawer.classList.add('hidden');
+  createCampaignDrawer.classList.add('hidden');
+  joinCampaignDrawer.classList.add('hidden');
+  createCharacterDrawer.classList.add('hidden');
 
   await loadUserProfile();
   await loadUserCharacters();
   await loadUserCampaigns();
 
   if (pendingInviteCodeFromUrl) {
+    switchDashboardModule('campaigns');
     document.getElementById('joinCodeInput').value = pendingInviteCodeFromUrl;
-    subTabJoinBtn.click();
+    joinCampaignDrawer.classList.remove('hidden');
     pendingInviteCodeFromUrl = '';
   }
 }
@@ -754,12 +832,13 @@ async function showProfileHub(user) {
 function showLandingPage() {
   currentUser = null;
   selectedCampaign = null;
-  document.querySelectorAll('.landing-only').forEach((el) => el.classList.remove('hidden'));
   openLoginBtn.innerHTML = `<span class="btn-icon">⚔</span> Entrar`;
   profileHub.classList.add('hidden');
   vttWorkspace.classList.add('hidden');
   floatingD20.classList.remove('hidden');
   mainEl.classList.remove('hidden');
+  setActiveNavTarget('home');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 logoutBtn.addEventListener('click', async () => {
@@ -767,22 +846,40 @@ logoutBtn.addEventListener('click', async () => {
   showLandingPage();
 });
 
-// Abas da caixa de Campanhas no Perfil
-subTabJoinBtn.addEventListener('click', () => {
-  subTabJoinBtn.classList.add('active');
-  subTabCreateBtn.classList.remove('active');
-  joinCampaignForm.classList.remove('hidden');
-  createCampaignForm.classList.add('hidden');
-});
+function switchDashboardModule(moduleName) {
+  const isCamp = moduleName === 'campaigns';
+  dashTabCampaigns.classList.toggle('active', isCamp);
+  dashTabCharacters.classList.toggle('active', !isCamp);
+  campaignsModuleView.classList.toggle('hidden', !isCamp);
+  charactersModuleView.classList.toggle('hidden', isCamp);
+}
 
-subTabCreateBtn.addEventListener('click', () => {
-  subTabCreateBtn.classList.add('active');
-  subTabJoinBtn.classList.remove('active');
-  createCampaignForm.classList.remove('hidden');
-  joinCampaignForm.classList.add('hidden');
-});
+dashTabCampaigns.addEventListener('click', () => switchDashboardModule('campaigns'));
+dashTabCharacters.addEventListener('click', () => switchDashboardModule('characters'));
 
-// Carregar & Salvar Perfil (Nome e Foto)
+toggleEditProfileBtn.addEventListener('click', () => editProfileDrawer.classList.toggle('hidden'));
+closeEditProfileBtn.addEventListener('click', () => editProfileDrawer.classList.add('hidden'));
+
+openCreateCampaignDrawerBtn.addEventListener('click', () => {
+  joinCampaignDrawer.classList.add('hidden');
+  createCampaignDrawer.classList.toggle('hidden');
+});
+closeCreateCampaignBtn.addEventListener('click', () => createCampaignDrawer.classList.add('hidden'));
+
+openJoinCampaignDrawerBtn.addEventListener('click', () => {
+  createCampaignDrawer.classList.add('hidden');
+  joinCampaignDrawer.classList.toggle('hidden');
+});
+closeJoinCampaignBtn.addEventListener('click', () => joinCampaignDrawer.classList.add('hidden'));
+
+openCreateCharDrawerBtn.addEventListener('click', () => {
+  createCharacterDrawer.classList.toggle('hidden');
+});
+closeCreateCharBtn.addEventListener('click', () => createCharacterDrawer.classList.add('hidden'));
+
+// =========================================================
+// 8. PERFIL DO JOGADOR (NOME E FOTO PERMANENTE)
+// =========================================================
 async function loadUserProfile() {
   const defaultName = currentUser.email ? currentUser.email.split('@')[0] : 'Aventureiro';
   if (!supabaseClient) {
@@ -808,8 +905,11 @@ async function loadUserProfile() {
 }
 
 function renderProfileHeader() {
-  profileDisplayNameInput.value = userProfile.display_name || '';
-  if (userProfile.avatar_url) {
+  const name = userProfile.display_name || 'Aventureiro';
+  profileNameDisplay.textContent = name;
+  profileDisplayNameInput.value = name;
+
+  if (userProfile.avatar_url && !userProfile.avatar_url.startsWith('blob:')) {
     profileAvatarImg.src = userProfile.avatar_url;
     profileAvatarImg.classList.remove('hidden');
     profileAvatarFallback.classList.add('hidden');
@@ -822,10 +922,11 @@ function renderProfileHeader() {
 saveProfileBtn.addEventListener('click', async () => {
   const newName = profileDisplayNameInput.value.trim() || 'Aventureiro';
   userProfile.display_name = newName;
+  renderProfileHeader();
 
   if (!supabaseClient) {
     localStorage.setItem('rp_profile', JSON.stringify(userProfile));
-    alert('Perfil atualizado!');
+    editProfileDrawer.classList.add('hidden');
     return;
   }
 
@@ -838,7 +939,11 @@ saveProfileBtn.addEventListener('click', async () => {
     },
   ]);
 
-  alert(error ? `Erro ao salvar perfil: ${error.message}` : 'Perfil atualizado com sucesso!');
+  if (error) {
+    alert(`Erro ao salvar perfil: ${error.message}`);
+  } else {
+    editProfileDrawer.classList.add('hidden');
+  }
 });
 
 profileAvatarInput.addEventListener('change', async () => {
@@ -867,8 +972,15 @@ profileAvatarInput.addEventListener('change', async () => {
 });
 
 // =========================================================
-// 7. PERSONAGENS PRÉ-CRIADOS NO PERFIL
+// 9. PERSONAGENS (CRIAR, EDITAR E APAGAR)
 // =========================================================
+const editCharacterModal = document.getElementById('editCharacterModal');
+const closeEditCharModalBtn = document.getElementById('closeEditCharModalBtn');
+const editCharacterForm = document.getElementById('editCharacterForm');
+let editingCharId = null;
+
+closeEditCharModalBtn.addEventListener('click', () => editCharacterModal.classList.add('hidden'));
+
 async function loadUserCharacters() {
   if (!supabaseClient) {
     userCharacters = JSON.parse(localStorage.getItem('rp_characters') || '[]');
@@ -889,7 +1001,6 @@ async function loadUserCharacters() {
 function renderCharactersList() {
   charsCountBadge.textContent = userCharacters.length;
 
-  // Atualiza seletor de personagem ao solicitar entrada em campanha
   joinCharSelect.innerHTML =
     `<option value="">Usar nome do perfil (${escapeHtml(userProfile.display_name)})</option>` +
     userCharacters
@@ -897,7 +1008,7 @@ function renderCharactersList() {
       .join('');
 
   if (!userCharacters.length) {
-    myCharactersList.innerHTML = `<span class="perch-hint">Nenhum personagem criado ainda. Forje seu herói acima!</span>`;
+    myCharactersList.innerHTML = `<span class="perch-hint">Nenhum personagem criado ainda. Clique em "+ Novo Personagem" acima.</span>`;
     return;
   }
 
@@ -907,14 +1018,17 @@ function renderCharactersList() {
       <div class="hub-item-card">
         <div class="hub-item-info">
           <div class="hub-thumb">
-            ${ch.avatar_url ? `<img src="${escapeHtml(ch.avatar_url)}" alt="${escapeHtml(ch.name)}" />` : escapeHtml(ch.name.slice(0, 2).toUpperCase())}
+            ${ch.avatar_url && !ch.avatar_url.startsWith('blob:') ? `<img src="${escapeHtml(ch.avatar_url)}" alt="${escapeHtml(ch.name)}" />` : escapeHtml(ch.name.slice(0, 2).toUpperCase())}
           </div>
           <div>
             <strong class="hub-item-title">${escapeHtml(ch.name)}</strong>
             <span class="hub-item-meta">${escapeHtml(ch.char_class)}</span>
           </div>
         </div>
-        <button type="button" class="pixel-btn btn-ghost" onclick="deleteCharacter('${ch.id}')">X</button>
+        <div class="hub-item-actions">
+          <button type="button" class="pixel-btn btn-ghost" onclick="openEditCharacterModal('${ch.id}')">✏ Editar</button>
+          <button type="button" class="pixel-btn btn-crimson" onclick="deleteCharacter('${ch.id}')">🗑</button>
+        </div>
       </div>
     `
     )
@@ -934,6 +1048,7 @@ createCharacterForm.addEventListener('submit', async (e) => {
     localStorage.setItem('rp_characters', JSON.stringify(userCharacters));
     renderCharactersList();
     createCharacterForm.reset();
+    createCharacterDrawer.classList.add('hidden');
     return;
   }
 
@@ -947,11 +1062,63 @@ createCharacterForm.addEventListener('submit', async (e) => {
   }
 
   createCharacterForm.reset();
+  createCharacterDrawer.classList.add('hidden');
+  await loadUserCharacters();
+});
+
+window.openEditCharacterModal = function (charId) {
+  const ch = userCharacters.find((c) => c.id === charId);
+  if (!ch) return;
+  editingCharId = charId;
+  document.getElementById('editCharNameInput').value = ch.name;
+  document.getElementById('editCharClassInput').value = ch.char_class || '';
+  document.getElementById('editCharAvatarInput').value = '';
+  editCharacterModal.classList.remove('hidden');
+};
+
+editCharacterForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!editingCharId) return;
+
+  const ch = userCharacters.find((c) => c.id === editingCharId);
+  const name = document.getElementById('editCharNameInput').value.trim();
+  const char_class = document.getElementById('editCharClassInput').value.trim();
+  const file = document.getElementById('editCharAvatarInput').files[0];
+
+  let avatar_url = ch?.avatar_url || null;
+  if (file) {
+    const uploaded = await uploadGenericFile(file, `chars/${currentUser.id}`);
+    if (uploaded) avatar_url = uploaded;
+  }
+
+  if (!supabaseClient) {
+    if (ch) {
+      ch.name = name;
+      ch.char_class = char_class;
+      ch.avatar_url = avatar_url;
+      localStorage.setItem('rp_characters', JSON.stringify(userCharacters));
+      renderCharactersList();
+    }
+    editCharacterModal.classList.add('hidden');
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from('player_characters')
+    .update({ name, char_class, avatar_url })
+    .eq('id', editingCharId);
+
+  if (error) {
+    alert(`Erro ao editar personagem: ${error.message}`);
+    return;
+  }
+
+  editCharacterModal.classList.add('hidden');
   await loadUserCharacters();
 });
 
 window.deleteCharacter = async function (charId) {
-  if (!confirm('Remover este personagem?')) return;
+  if (!confirm('Apagar este personagem permanentemente?')) return;
   if (!supabaseClient) {
     userCharacters = userCharacters.filter((c) => c.id !== charId);
     localStorage.setItem('rp_characters', JSON.stringify(userCharacters));
@@ -963,8 +1130,22 @@ window.deleteCharacter = async function (charId) {
 };
 
 // =========================================================
-// 8. CAMPANHAS & SOLICITAÇÕES DE ENTRADA (APROVAÇÃO DO MESTRE)
+// 10. CAMPANHAS (CRIAR, EDITAR, APAGAR, ENTRAR POR CÓDIGO)
 // =========================================================
+const campaignOptionsModal = document.getElementById('campaignOptionsModal');
+const closeCampaignOptionsBtn = document.getElementById('closeCampaignOptionsBtn');
+const optCampaignModalTitle = document.getElementById('optCampaignModalTitle');
+const editCampaignForm = document.getElementById('editCampaignForm');
+const editCampNameInput = document.getElementById('editCampNameInput');
+const editCampDescInput = document.getElementById('editCampDescInput');
+const saveEditCampBtn = document.getElementById('saveEditCampBtn');
+const optCopyLinkBtn = document.getElementById('optCopyLinkBtn');
+const optDeleteCampBtn = document.getElementById('optDeleteCampBtn');
+
+let managingCampaign = null;
+
+closeCampaignOptionsBtn.addEventListener('click', () => campaignOptionsModal.classList.add('hidden'));
+
 function generateInviteCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let code = '';
@@ -979,14 +1160,13 @@ function buildInviteLink(code) {
 async function loadUserCampaigns() {
   if (!supabaseClient) {
     const local = JSON.parse(localStorage.getItem('realmpixel_campaigns') || '[]');
-    renderMyCampaigns(
-      local.map((c) => ({
-        role: 'gm',
-        status: 'approved',
-        character_name: userProfile.display_name,
-        campaigns: c,
-      }))
-    );
+    userMembershipsCache = local.map((c) => ({
+      role: 'gm',
+      status: 'approved',
+      character_name: userProfile.display_name,
+      campaigns: c,
+    }));
+    renderMyCampaigns(userMembershipsCache);
     return;
   }
 
@@ -1001,14 +1181,15 @@ async function loadUserCampaigns() {
     return;
   }
 
-  renderMyCampaigns((data || []).filter((row) => row.campaigns));
+  userMembershipsCache = (data || []).filter((row) => row.campaigns);
+  renderMyCampaigns(userMembershipsCache);
 }
 
 function renderMyCampaigns(memberships) {
   campaignsCountBadge.textContent = memberships.length;
 
   if (!memberships.length) {
-    myCampaignsList.innerHTML = `<span class="perch-hint">Você ainda não participa de nenhuma campanha.</span>`;
+    myCampaignsList.innerHTML = `<span class="perch-hint">Nenhuma campanha ainda. Clique em "+ Nova Campanha" ou "Entrar por Código".</span>`;
     return;
   }
 
@@ -1026,8 +1207,8 @@ function renderMyCampaigns(memberships) {
 
       const enterBtnHtml =
         status === 'approved'
-          ? `<button type="button" class="pixel-btn btn-crimson" onclick="enterCampaignById('${camp.id}', '${isGM ? 'gm' : 'player'}', '${escapeHtml(m.character_name || '')}')">Entrar</button>`
-          : `<button type="button" class="pixel-btn btn-ghost" disabled>Bloqueado</button>`;
+          ? `<button type="button" class="pixel-btn btn-crimson" onclick="enterCampaignById('${camp.id}', '${isGM ? 'gm' : 'player'}', '${escapeHtml(m.character_name || '')}')">▶ Jogar</button>`
+          : `<button type="button" class="pixel-btn btn-ghost" disabled>Aguardando</button>`;
 
       return `
         <div class="hub-item-card">
@@ -1035,10 +1216,11 @@ function renderMyCampaigns(memberships) {
             <strong class="hub-item-title">${escapeHtml(camp.name)}</strong>
             <div class="hub-item-meta">
               ${statusBadge} Código: <strong>${escapeHtml(camp.invite_code)}</strong>
+              ${camp.description ? ` • ${escapeHtml(camp.description)}` : ''}
             </div>
           </div>
           <div class="hub-item-actions">
-            <button type="button" class="pixel-btn btn-ghost" title="Copiar link de convite" onclick="copyTextLink('${escapeHtml(camp.invite_code)}')">🔗</button>
+            <button type="button" class="pixel-btn btn-ghost" onclick="openCampaignOptions('${camp.id}', ${isGM})">⚙ Opções</button>
             ${enterBtnHtml}
           </div>
         </div>
@@ -1047,12 +1229,100 @@ function renderMyCampaigns(memberships) {
     .join('');
 }
 
+window.openCampaignOptions = function (campaignId, isGM) {
+  const entry = userMembershipsCache.find((m) => m.campaigns.id === campaignId);
+  if (!entry) return;
+  managingCampaign = { ...entry.campaigns, isGM, membershipId: entry.id };
+
+  optCampaignModalTitle.textContent = managingCampaign.name;
+  editCampNameInput.value = managingCampaign.name;
+  editCampDescInput.value = managingCampaign.description || '';
+
+  editCampNameInput.disabled = !isGM;
+  editCampDescInput.disabled = !isGM;
+  saveEditCampBtn.classList.toggle('hidden', !isGM);
+  optDeleteCampBtn.textContent = isGM ? '🗑 Apagar Campanha Permanentemente' : '🚪 Sair desta Campanha';
+
+  campaignOptionsModal.classList.remove('hidden');
+};
+
+editCampaignForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!managingCampaign || !managingCampaign.isGM) return;
+
+  const newName = editCampNameInput.value.trim();
+  const newDesc = editCampDescInput.value.trim();
+
+  if (!supabaseClient) {
+    const local = JSON.parse(localStorage.getItem('realmpixel_campaigns') || '[]');
+    const idx = local.findIndex((c) => c.id === managingCampaign.id);
+    if (idx !== -1) {
+      local[idx].name = newName;
+      local[idx].description = newDesc;
+      localStorage.setItem('realmpixel_campaigns', JSON.stringify(local));
+    }
+    campaignOptionsModal.classList.add('hidden');
+    await loadUserCampaigns();
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from('campaigns')
+    .update({ name: newName, description: newDesc })
+    .eq('id', managingCampaign.id);
+
+  if (error) {
+    alert(`Erro ao editar campanha: ${error.message}`);
+    return;
+  }
+
+  campaignOptionsModal.classList.add('hidden');
+  await loadUserCampaigns();
+});
+
+optCopyLinkBtn.addEventListener('click', () => {
+  if (!managingCampaign) return;
+  copyTextLink(managingCampaign.invite_code);
+});
+
+optDeleteCampBtn.addEventListener('click', async () => {
+  if (!managingCampaign) return;
+
+  if (managingCampaign.isGM) {
+    if (!confirm(`Tem certeza que deseja apagar "${managingCampaign.name}" permanentemente?`)) return;
+
+    if (!supabaseClient) {
+      const local = JSON.parse(localStorage.getItem('realmpixel_campaigns') || '[]');
+      localStorage.setItem(
+        'realmpixel_campaigns',
+        JSON.stringify(local.filter((c) => c.id !== managingCampaign.id))
+      );
+      campaignOptionsModal.classList.add('hidden');
+      await loadUserCampaigns();
+      return;
+    }
+
+    const { error } = await supabaseClient.from('campaigns').delete().eq('id', managingCampaign.id);
+    if (error) {
+      alert(`Erro ao apagar campanha: ${error.message}`);
+      return;
+    }
+  } else {
+    if (!confirm(`Sair da campanha "${managingCampaign.name}"?`)) return;
+    if (supabaseClient) {
+      await supabaseClient.from('campaign_members').delete().eq('id', managingCampaign.membershipId);
+    }
+  }
+
+  campaignOptionsModal.classList.add('hidden');
+  await loadUserCampaigns();
+});
+
 window.copyTextLink = function (code) {
   navigator.clipboard?.writeText(buildInviteLink(code));
   alert(`Link de convite copiado!\n${buildInviteLink(code)}`);
 };
 
-// Criar Campanha -> Usuário é Mestre aprovado automaticamente
 createCampaignForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const name = document.getElementById('campaignNameInput').value.trim();
@@ -1065,6 +1335,7 @@ createCampaignForm.addEventListener('submit', async (e) => {
     existing.unshift(newCamp);
     localStorage.setItem('realmpixel_campaigns', JSON.stringify(existing));
     createCampaignForm.reset();
+    createCampaignDrawer.classList.add('hidden');
     await loadUserCampaigns();
     return;
   }
@@ -1092,10 +1363,10 @@ createCampaignForm.addEventListener('submit', async (e) => {
   ]);
 
   createCampaignForm.reset();
+  createCampaignDrawer.classList.add('hidden');
   await loadUserCampaigns();
 });
 
-// Solicitar entrada em campanha (fica 'pending' até o Mestre autorizar!)
 joinCampaignForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const raw = document.getElementById('joinCodeInput').value.trim();
@@ -1145,9 +1416,10 @@ joinCampaignForm.addEventListener('submit', async (e) => {
   }
 
   joinCampaignForm.reset();
+  joinCampaignDrawer.classList.add('hidden');
   alert(
     isOwner
-      ? 'Você é o Mestre desta campanha! Já pode entrar.'
+      ? 'Você é o Mestre desta campanha! Já pode jogar.'
       : `Solicitação enviada para "${camp.name}"! Aguarde o Mestre autorizar sua entrada.`
   );
   await loadUserCampaigns();
@@ -1172,7 +1444,6 @@ window.enterCampaignById = async function (campaignId, role, charName) {
 
   if (!camp) return;
 
-  // Confere autorização em tempo real antes de abrir
   if (role !== 'gm') {
     const { data: member } = await supabaseClient
       .from('campaign_members')
@@ -1193,7 +1464,7 @@ window.enterCampaignById = async function (campaignId, role, charName) {
 };
 
 // =========================================================
-// 9. TABULEIRO TÁTICO VTT, BARRA DE 10 JOGADORES E MENU LATERAL
+// 11. TABULEIRO TÁTICO VTT
 // =========================================================
 const vttWorkspace = document.getElementById('vttWorkspace');
 const vttRoleTag = document.getElementById('vttRoleTag');
@@ -1265,6 +1536,14 @@ vttCodeDisplay.addEventListener('click', () => {
 async function openVttTable(campaign) {
   const isGM = campaign.role === 'gm';
 
+  if (supabaseClient && currentUser && userProfile.avatar_url && !userProfile.avatar_url.startsWith('blob:')) {
+    await supabaseClient
+      .from('campaign_members')
+      .update({ avatar_url: userProfile.avatar_url })
+      .eq('campaign_id', campaign.id)
+      .eq('user_id', currentUser.id);
+  }
+
   profileHub.classList.add('hidden');
   mainHeader.classList.add('hidden');
   worldCanvas.classList.add('hidden');
@@ -1288,14 +1567,6 @@ async function openVttTable(campaign) {
   ]);
 
   subscribeRealtimeTable(campaign.id);
-
-  if (supabaseClient && currentUser && userProfile.avatar_url) {
-  await supabaseClient
-    .from('campaign_members')
-    .update({ avatar_url: userProfile.avatar_url })
-    .eq('campaign_id', campaign.id)
-    .eq('user_id', currentUser.id);
-  }
 }
 
 function renderQuickSpawnCharacters() {
@@ -1355,7 +1626,6 @@ async function uploadGenericFile(file, prefixPath) {
   return data.publicUrl;
 }
 
-// Upload de imagem na campanha respeitando o LIMITE DE 30 IMAGENS
 async function uploadCampaignAsset(file, assetType = 'map') {
   if (!file) return null;
 
@@ -1381,7 +1651,7 @@ async function uploadCampaignAsset(file, assetType = 'map') {
 
   const { error } = await supabaseClient.storage
     .from('rpg-assets')
-    .upload(filePath, file, { upsert: true });
+    .upload(filePath, file, { upsert: false });
 
   if (error) {
     alert(`Erro ao enviar imagem: ${error.message}`);
@@ -1574,7 +1844,7 @@ function setupTokenDrag(el, token) {
 }
 
 // =========================================================
-// 10. BARRA DE 10 JOGADORES NO TOPO & MODAL "MESA"
+// 12. BARRA DE 10 JOGADORES & MODAL "MESA"
 // =========================================================
 const mesaMenuModal = document.getElementById('mesaMenuModal');
 const closeMesaMenuBtn = document.getElementById('closeMesaMenuBtn');
@@ -1652,7 +1922,6 @@ function renderTopPlayersAndRoster() {
   const pending = campaignMembersCache.filter((m) => m.status === 'pending');
   const isGM = selectedCampaign?.role === 'gm';
 
-  // Badge de solicitações pendentes no botão Mesa da barra lateral
   if (isGM && pending.length > 0) {
     pendingBadgeDot.textContent = pending.length;
     pendingBadgeDot.classList.remove('hidden');
@@ -1660,7 +1929,6 @@ function renderTopPlayersAndRoster() {
     pendingBadgeDot.classList.add('hidden');
   }
 
-  // Barra superior de até 10 jogadores na mesa
   topPlayersStrip.innerHTML = approved
     .map((m) => {
       const name = m.character_name || 'Aventureiro';
@@ -1668,7 +1936,7 @@ function renderTopPlayersAndRoster() {
       return `
         <div class="player-chip-slot ${m.role === 'gm' ? 'is-gm' : ''}" title="${escapeHtml(name)}">
           <div class="player-chip-avatar">
-            ${m.avatar_url ? `<img src="${escapeHtml(m.avatar_url)}" alt="${escapeHtml(name)}" />` : escapeHtml(name.slice(0, 2).toUpperCase())}
+            ${m.avatar_url && !m.avatar_url.startsWith('blob:') ? `<img src="${escapeHtml(m.avatar_url)}" alt="${escapeHtml(name)}" />` : escapeHtml(name.slice(0, 2).toUpperCase())}
           </div>
           <span class="player-chip-name">${gmTag}${escapeHtml(name)}</span>
         </div>
@@ -1676,7 +1944,6 @@ function renderTopPlayersAndRoster() {
     })
     .join('');
 
-  // Lista de Solicitações Pendentes (visível para o Mestre)
   if (isGM && pending.length > 0) {
     pendingRequestsSection.classList.remove('hidden');
     pendingPlayersList.innerHTML = pending
@@ -1685,7 +1952,7 @@ function renderTopPlayersAndRoster() {
         <div class="hub-item-card" style="border-color: var(--gold);">
           <div class="hub-item-info">
             <div class="hub-thumb">
-              ${m.avatar_url ? `<img src="${escapeHtml(m.avatar_url)}" />` : escapeHtml((m.character_name || 'AV').slice(0, 2).toUpperCase())}
+              ${m.avatar_url && !m.avatar_url.startsWith('blob:') ? `<img src="${escapeHtml(m.avatar_url)}" />` : escapeHtml((m.character_name || 'AV').slice(0, 2).toUpperCase())}
             </div>
             <div>
               <strong class="hub-item-title">${escapeHtml(m.character_name || 'Aventureiro')}</strong>
@@ -1704,14 +1971,13 @@ function renderTopPlayersAndRoster() {
     pendingRequestsSection.classList.add('hidden');
   }
 
-  // Lista de Jogadores Autorizados
   approvedPlayersList.innerHTML = approved
     .map(
       (m) => `
       <div class="hub-item-card">
         <div class="hub-item-info">
           <div class="hub-thumb">
-            ${m.avatar_url ? `<img src="${escapeHtml(m.avatar_url)}" />` : escapeHtml((m.character_name || 'AV').slice(0, 2).toUpperCase())}
+            ${m.avatar_url && !m.avatar_url.startsWith('blob:') ? `<img src="${escapeHtml(m.avatar_url)}" />` : escapeHtml((m.character_name || 'AV').slice(0, 2).toUpperCase())}
           </div>
           <div>
             <strong class="hub-item-title">${escapeHtml(m.character_name || 'Aventureiro')}</strong>
@@ -1739,7 +2005,6 @@ window.respondJoinRequest = async function (memberId, newStatus) {
   await loadCampaignMembers();
 };
 
-// Galeria de Imagens (Limite 30 por campanha)
 async function loadCampaignAssets() {
   if (!supabaseClient) {
     updateAssetsQuotaUI();
@@ -1834,7 +2099,6 @@ window.deleteCampaignAsset = async function (assetId, filePath) {
   await loadCampaignAssets();
 };
 
-// Histórico do Grimório Salvo
 async function loadGrimoireHistory() {
   if (!supabaseClient) {
     grimoireHistoryList.innerHTML = `<span class="perch-hint">Conecte o Supabase para listar o histórico na nuvem.</span>`;
@@ -1877,7 +2141,7 @@ window.jumpToGrimoirePage = async function (pageNum) {
 };
 
 // =========================================================
-// 11. MIRA DE EFEITO + TESTE DE CD + CHAT COM LIMPAR
+// 13. MIRA DE EFEITO + TESTE DE CD + CHAT COM LIMPAR
 // =========================================================
 function toggleTargetingMode(forceState) {
   isTargeting = typeof forceState === 'boolean' ? forceState : !isTargeting;
@@ -2008,7 +2272,6 @@ function showGlobalConditionAlert(title, sub) {
   }, 6000);
 }
 
-// Botões de Dados
 document.querySelectorAll('.die-btn').forEach((btn) => {
   btn.addEventListener('click', async () => {
     const sides = Number(btn.dataset.die);
@@ -2018,7 +2281,6 @@ document.querySelectorAll('.die-btn').forEach((btn) => {
   });
 });
 
-// Envio de Mensagem no Chat da Mesa
 tableChatForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const text = tableChatInput.value.trim();
@@ -2028,7 +2290,6 @@ tableChatForm.addEventListener('submit', async (e) => {
   await broadcastTableEvent('chat_msg', { sender, text });
 });
 
-// Opção no topo do chat para os jogadores decidirem se querem apagar ou não
 clearChatBtn.addEventListener('click', () => {
   const wantsToClear = confirm('Deseja apagar as mensagens deste chat da sua tela?');
   if (wantsToClear) {
@@ -2044,7 +2305,7 @@ function appendTableLog(html, isStatus = false) {
 }
 
 // =========================================================
-// 12. REALTIME SUPABASE
+// 14. REALTIME SUPABASE
 // =========================================================
 function subscribeRealtimeTable(campaignId) {
   if (!supabaseClient) return;
@@ -2094,7 +2355,7 @@ function subscribeRealtimeTable(campaignId) {
 }
 
 // =========================================================
-// 13. GRIMÓRIO DO MESTRE (200 PÁGINAS x 500 CARACTERES)
+// 15. GRIMÓRIO DO MESTRE (200 PÁGINAS x 500 CARACTERES)
 // =========================================================
 const grimoireModal = document.getElementById('grimoireModal');
 const closeGrimoireBtn = document.getElementById('closeGrimoireBtn');
