@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RealmPixel VTT — Crônicas & Masmorras</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Aura da Tocha & Pilares com Runas Ocultas -->
+  <div id="torchAura"></div>
+  <div class="dungeon-pillars" aria-hidden="true">
+    <div class="pillar left-pillar">
+      <span class="secret-rune" style="top: 22%">ᛟ</span>
+      <span class="secret-rune" style="top: 54%">ᛞ</span>
+      <span class="secret-rune" style="top: 81%">ᚦ</span>
+    </div>
+    <div class="pillar right-pillar">
+      <span class="secret-rune" style="top: 18%">ᚱ</span>
+      <span class="secret-rune" style="top: 49%">ᚲ</span>
+      <span class="secret-rune" style="top: 76%">ᛉ</span>
+    </div>
+  </div>
+
+  <!-- Cabeçalho Pixel Art -->
+  <header id="mainHeader" class="pixel-header">
+    <div class="logo">
+      <span class="logo-d20">⬣</span> REALM<span class="accent">PIXEL</span>
+      <span class="logo-sub">VTT</span>
+    </div>
+
+    <nav class="pixel-nav">
+      <a href="#home" class="nav-link active landing-only">Home</a>
+      <a href="#sobre" class="nav-link landing-only">Sobre</a>
+      <a href="#contato" class="nav-link landing-only">Contato</a>
+      <button id="openLoginBtn" class="pixel-btn btn-gold">
+        <span class="btn-icon">⚔</span> Entrar
+      </button>
+    </nav>
+  </header>
+
+  <!-- Canvas Fixo: Árvore Élfica + Lanternas + Cobra + Vaga-lumes -->
+  <canvas id="worldCanvas"></canvas>
+
+  <!-- Dado d20 Flutuante (Landing Page) -->
+  <button id="floatingD20" class="d20-widget" title="Role 1d20 para testar sua sorte!">
+    <span class="d20-shape">20</span>
+    <span id="d20Label" class="d20-label">ROLAR d20</span>
+  </button>
+
+  <!-- =========================================================
+       TELA 1: PÁGINA INICIAL (LANDING PAGE)
+       ========================================================= -->
+  <main id="mainContainer">
+    <section id="home" class="hero-section">
+      <div class="hero-content">
+        <div class="campaign-badge">
+          <span class="pulse-dot"></span> MESA VIRTUAL 16-BIT • ATÉ 10 AVENTUREIROS
+        </div>
+
+        <h1 class="hero-title">
+          BEM-VINDO,<br />
+          <span class="gold-shimmer">AVENTUREIRO</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          Crie seus heróis no perfil, entre na mesa do seu grupo com aprovação do Mestre e viva campanhas táticas em pixel art em tempo real.
+        </p>
+
+        <div class="hero-actions">
+          <button id="heroStartBtn" class="pixel-btn btn-crimson">
+            Iniciar Jornada
+          </button>
+          <a href="#sobre" class="pixel-btn btn-ghost">
+            Explorar o Tomo
+          </a>
+        </div>
+
+        <div class="interaction-hints">
+          <span>🔥 Clique no dragão para provocar sua fúria</span>
+          <span>🪙 Passe o cursor sobre a montanha de ouro</span>
+        </div>
+      </div>
+
+      <div class="dragon-stage">
+        <canvas id="dragonCanvas" width="660" height="480"></canvas>
+      </div>
+    </section>
+
+    <section id="sobre" class="about-section">
+      <div class="section-header">
+        <span class="section-rune">— ✦ CRÔNICAS DO SISTEMA ✦ —</span>
+        <h2 class="section-title">O TOMO DO AVENTUREIRO</h2>
+      </div>
+
+      <div class="tome-container">
+        <div class="parchment-roll top-roll">
+          <span class="roll-cap left"></span>
+          <span class="roll-cap right"></span>
+        </div>
+
+        <div class="parchment-body">
+          <div class="wax-seal" title="Selo Oficial da Guilda">20</div>
+
+          <div class="parchment-top-bar">
+            <span id="pageIndicator" class="chapter-tag">CAPÍTULO I • PÁGINA 1 DE 3</span>
+            <div class="page-dots" id="pageDots"></div>
+          </div>
+
+          <div class="parchment-grid">
+            <div class="parchment-illustration">
+              <canvas id="pageArtCanvas" width="180" height="180"></canvas>
+            </div>
+
+            <div class="parchment-copy">
+              <h3 id="parchmentTitle">Tabuleiro Tático em Pixel Art</h3>
+              <p id="parchmentText">
+                Crie seus personagens no seu perfil antes da sessão. Ao entrar na campanha do Mestre, aguarde sua aprovação na guilda e posicione seu herói no mapa em tempo real.
+              </p>
+            </div>
+          </div>
+
+          <div class="parchment-controls">
+            <button id="prevPageBtn" class="pixel-btn btn-parchment" disabled>◀ Página Anterior</button>
+            <button id="nextPageBtn" class="pixel-btn btn-parchment">Próxima Página ▶</button>
+          </div>
+        </div>
+
+        <div class="parchment-roll bottom-roll">
+          <span class="roll-cap left"></span>
+          <span class="roll-cap right"></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="contato" class="contact-section">
+      <div class="section-header">
+        <span class="section-rune">— ✦ GUILDA & MENSAGEIROS ✦ —</span>
+        <h2 class="section-title">TAVERNA DO CORVO NEGRO</h2>
+      </div>
+
+      <div id="contactCard" class="tavern-board">
+        <div class="board-nail left"></div>
+        <div class="board-nail right"></div>
+
+        <div class="snake-perch-zone">
+          <span class="perch-hint">A guardiã da árvore vigia este contrato</span>
+        </div>
+
+        <p class="contact-intro">
+          Precisa de suporte na sua jornada, quer propor novas magias para o sistema ou falar direto com o arquiteto da masmorra?
+        </p>
+
+        <div class="guild-ledger">
+          <div class="ledger-row">
+            <span class="ledger-key">ARQUITETO DA MESA</span>
+            <span class="ledger-val">RealmPixel Guild</span>
+          </div>
+          <div class="ledger-row">
+            <span class="ledger-key">CORVO ARCÂNICO</span>
+            <span class="ledger-val">contato@realmpixel.gg</span>
+          </div>
+          <div class="ledger-row">
+            <span class="ledger-key">CAPACIDADE DA SALA</span>
+            <span class="ledger-val">Até 10 Jogadores Simultâneos</span>
+          </div>
+        </div>
+
+        <a
+          href="https://wa.me/5573999999999?text=Sauda%C3%A7%C3%B5es%2C%20Mestre!%20Vim%20pelo%20RealmPixel%20VTT."
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pixel-btn btn-whatsapp"
+        >
+          🐍 Enviar Mensagem via WhatsApp
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       TELA 2: PERFIL DO AVENTUREIRO (PÓS-LOGIN)
+       ========================================================= -->
+  <section id="profileHub" class="profile-section hidden">
+    <!-- Cabeçalho do Perfil: Avatar + Nome Editável + Sair -->
+    <div class="tavern-board profile-hero-card">
+      <div class="profile-identity">
+        <div class="profile-avatar-box">
+          <img id="profileAvatarImg" class="hidden" alt="Avatar do Perfil" />
+          <span id="profileAvatarFallback">🧙</span>
+        </div>
+
+        <div class="profile-fields">
+          <span class="section-rune" style="text-align: left; margin-bottom: 2px;">FICHA DO AVENTUREIRO</span>
+          <div class="profile-name-row">
+            <input type="text" id="profileDisplayNameInput" placeholder="Seu nome de jogador" maxlength="28" />
+            <button type="button" id="saveProfileBtn" class="pixel-btn btn-gold">Salvar Nome</button>
+          </div>
+          <div class="profile-avatar-upload">
+            <label class="pixel-btn btn-ghost" style="cursor: pointer;">
+              🖼 Alterar Foto
+              <input type="file" id="profileAvatarInput" accept="image/*" class="hidden" />
+            </label>
+            <span id="profileEmailLabel" class="perch-hint"></span>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" id="logoutBtn" class="pixel-btn btn-crimson">Sair da Conta</button>
+    </div>
+
+    <!-- Duas Colunas: Campanhas | Personagens -->
+    <div class="profile-columns">
+      <!-- COLUNA 1: CAMPANHAS -->
+      <div class="tavern-board hub-panel">
+        <div class="panel-title-bar">
+          <h3>⚔ CAMPANHAS</h3>
+          <span id="campaignsCountBadge" class="mini-badge">0</span>
+        </div>
+
+        <div class="hub-sub-tabs">
+          <button type="button" id="subTabJoinBtn" class="auth-tab active">Entrar com Código</button>
+          <button type="button" id="subTabCreateBtn" class="auth-tab">Criar Campanha</button>
+        </div>
+
+        <!-- Entrar com código/link (fica aguardando autorização do Mestre) -->
+        <form id="joinCampaignForm" class="login-form compact-form">
+          <label>
+            <span>CÓDIGO OU LINK DA CAMPANHA</span>
+            <input type="text" id="joinCodeInput" placeholder="Ex: DRAGAO" required />
+          </label>
+          <label>
+            <span>PERSONAGEM PARA ESTA MESA</span>
+            <select id="joinCharSelect" class="pixel-select">
+              <option value="">Usar nome do perfil</option>
+            </select>
+          </label>
+          <button type="submit" class="pixel-btn btn-gold full-width">Solicitar Entrada ao Mestre</button>
+        </form>
+
+        <!-- Criar nova campanha como Mestre -->
+        <form id="createCampaignForm" class="login-form compact-form hidden">
+          <label>
+            <span>NOME DA NOVA CAMPANHA</span>
+            <input type="text" id="campaignNameInput" placeholder="Ex: A Maldição de Strahd" required />
+          </label>
+          <label>
+            <span>DESCRIÇÃO / GANCHO</span>
+            <input type="text" id="campaignDescInput" placeholder="Ex: Nevoeiros cobrem Baróvia..." />
+          </label>
+          <button type="submit" class="pixel-btn btn-crimson full-width">Criar Campanha (Mestre)</button>
+        </form>
+
+        <div class="list-divider">MINHAS CAMPANHAS</div>
+        <div id="myCampaignsList" class="hub-list">
+          <span class="perch-hint">Carregando campanhas...</span>
+        </div>
+      </div>
+
+      <!-- COLUNA 2: PERSONAGENS -->
+      <div class="tavern-board hub-panel">
+        <div class="panel-title-bar">
+          <h3>🛡 PERSONAGENS</h3>
+          <span id="charsCountBadge" class="mini-badge">0</span>
+        </div>
+        <p class="card-desc">Crie seus personagens antes da sessão para invocá-los direto no mapa.</p>
+
+        <form id="createCharacterForm" class="login-form compact-form">
+          <div class="two-inputs">
+            <label>
+              <span>NOME DO HERÓI</span>
+              <input type="text" id="newCharNameInput" placeholder="Ex: Morgoth" required />
+            </label>
+            <label>
+              <span>CLASSE / RAÇA</span>
+              <input type="text" id="newCharClassInput" placeholder="Ex: Tiefling Bruxo" required />
+            </label>
+          </div>
+          <label>
+            <span>TOKEN / RETRATO DO PERSONAGEM</span>
+            <input type="file" id="newCharAvatarInput" accept="image/*" class="pixel-file-input" />
+          </label>
+          <button type="submit" class="pixel-btn btn-gold full-width">+ Criar Personagem</button>
+        </form>
+
+        <div class="list-divider">MEUS PERSONAGENS</div>
+        <div id="myCharactersList" class="hub-list">
+          <span class="perch-hint">Nenhum personagem criado ainda.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TELA 3: TABULEIRO TÁTICO VTT (MAXIMIZADO)
+       ========================================================= -->
+  <section id="vttWorkspace" class="vtt-workspace hidden">
+    <!-- Barra Superior Compacta: Nome da Campanha + Ícones de até 10 Jogadores -->
+    <div class="vtt-top-players-bar">
+      <div class="vtt-brand-mini">
+        <span id="vttRoleTag" class="logo-sub">MESTRE</span>
+        <strong id="vttCampaignName">Campanha</strong>
+        <span id="vttCodeDisplay" class="vtt-code" title="Clique para copiar link de convite">CÓDIGO: ------</span>
+      </div>
+
+      <div id="topPlayersStrip" class="top-players-strip" title="Jogadores autorizados na mesa (máx. 10)"></div>
+    </div>
+
+    <!-- Alerta Global de Status (ex: ENVENENADO!) -->
+    <div id="globalAlertBanner" class="global-alert hidden">
+      <span class="alert-skull">☠</span>
+      <div>
+        <strong id="globalAlertTitle">JOGADOR X — ENVENENADO!</strong>
+        <p id="globalAlertSub">Falhou no teste de resistência</p>
+      </div>
+    </div>
+
+    <div class="vtt-layout">
+      <!-- 1. DOCK LATERAL AGRUPADO (Substitui o antigo menu do topo) -->
+      <nav class="vtt-grouped-dock" aria-label="Menu da Mesa">
+        <!-- Grupo 1: Mesa & Jogadores -->
+        <div class="dock-group">
+          <span class="dock-group-label">GUILD</span>
+          <button type="button" id="openMesaMenuBtn" class="dock-btn" title="Jogadores, Convites, Galeria e Histórico">
+            <span class="dock-icon">🏰</span>
+            <span>Mesa</span>
+            <span id="pendingBadgeDot" class="dock-notif hidden">!</span>
+          </button>
+        </div>
+
+        <!-- Grupo 2: Combate & Mira -->
+        <div class="dock-group">
+          <span class="dock-group-label">AÇÃO</span>
+          <button type="button" id="targetModeBtn" class="dock-btn dock-crimson" title="Mirar efeito em um token">
+            <span class="dock-icon">🎯</span>
+            <span>Mirar</span>
+          </button>
+        </div>
+
+        <!-- Grupo 3: Ferramentas do Mestre -->
+        <div id="gmDockGroup" class="dock-group hidden">
+          <span class="dock-group-label">MESTRE</span>
+          <button type="button" id="openGrimoireBtn" class="dock-btn dock-gold" title="Grimório de 200 Páginas">
+            <span class="dock-icon">📖</span>
+            <span>Grimório</span>
+          </button>
+        </div>
+
+        <!-- Grupo 4: Sair -->
+        <div class="dock-group dock-bottom">
+          <button type="button" id="leaveTableBtn" class="dock-btn" title="Voltar ao Perfil">
+            <span class="dock-icon">🚪</span>
+            <span>Perfil</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- 2. PAINEL DE MAPA & TOKENS -->
+      <aside class="vtt-sidebar left-bar">
+        <div id="gmMapBox" class="tool-panel hidden">
+          <div class="panel-row-between">
+            <h4>🗺 MAPA</h4>
+            <span id="assetQuotaMini" class="quota-pill">0/30 imgs</span>
+          </div>
+          <input type="file" id="mapFileInput" accept="image/*" class="pixel-file-input" />
+          <button type="button" id="uploadMapBtn" class="pixel-btn btn-gold full-width">Projetar Mapa</button>
+        </div>
+
+        <div class="tool-panel">
+          <h4>🧙 MEUS HERÓIS</h4>
+          <div id="quickSpawnCharsList" class="quick-chars-list">
+            <span class="tool-tip">Crie heróis no Perfil para invocá-los aqui.</span>
+          </div>
+        </div>
+
+        <div class="tool-panel">
+          <h4>➕ TOKEN RÁPIDO</h4>
+          <input type="text" id="tokenNameInput" placeholder="Nome (Ex: Goblin)" />
+          <input type="file" id="tokenFileInput" accept="image/*" class="pixel-file-input" />
+          <button type="button" id="addTokenBtn" class="pixel-btn btn-crimson full-width">Colocar no Mapa</button>
+        </div>
+      </aside>
+
+      <!-- 3. PALCO CENTRAL DO TABULEIRO (MAXIMIZADO + GRID MENOR 28px) -->
+      <div class="vtt-board-wrapper">
+        <div id="vttBoard" class="vtt-board">
+          <img id="vttMapImage" class="vtt-map-img hidden" alt="Mapa da Campanha" />
+          <div id="emptyMapPlaceholder" class="empty-map-msg">
+            <span>⚔</span>
+            <p>Aguardando o Mestre projetar o mapa da cena...</p>
+            <small>Arraste tokens livremente sobre a grade tática.</small>
+          </div>
+          <div class="vtt-grid-overlay"></div>
+          <div id="tokensLayer" class="tokens-layer"></div>
+        </div>
+      </div>
+
+      <!-- 4. PAINEL DIREITO: DADOS + CHAT COM OPÇÃO DE APAGAR -->
+      <aside class="vtt-sidebar right-bar">
+        <div class="tool-panel">
+          <h4>🎲 DADOS</h4>
+          <div class="dice-grid">
+            <button type="button" class="pixel-btn btn-ghost die-btn" data-die="4">d4</button>
+            <button type="button" class="pixel-btn btn-ghost die-btn" data-die="6">d6</button>
+            <button type="button" class="pixel-btn btn-ghost die-btn" data-die="8">d8</button>
+            <button type="button" class="pixel-btn btn-ghost die-btn" data-die="10">d10</button>
+            <button type="button" class="pixel-btn btn-ghost die-btn" data-die="12">d12</button>
+            <button type="button" class="pixel-btn btn-gold die-btn" data-die="20">d20</button>
+          </div>
+        </div>
+
+        <div class="tool-panel log-panel">
+          <div class="chat-header-bar">
+            <h4>💬 CHAT & DADOS</h4>
+            <button type="button" id="clearChatBtn" class="mini-clear-btn" title="Apagar mensagens do chat">
+              🗑 Apagar
+            </button>
+          </div>
+
+          <div id="diceLogList" class="dice-log-list">
+            <div class="log-entry">A mesa foi aberta. Que comecem os dados!</div>
+          </div>
+
+          <form id="tableChatForm" class="chat-input-form">
+            <input type="text" id="tableChatInput" placeholder="Mensagem..." maxlength="180" />
+            <button type="submit" class="pixel-btn btn-gold" style="padding: 6px 9px;">▶</button>
+          </form>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MODAL "MESA": JOGADORES / APROVAÇÕES / GALERIA 30 IMGS / HISTÓRICO GRIMÓRIO
+       ========================================================= -->
+  <div id="mesaMenuModal" class="modal-backdrop hidden">
+    <div class="modal-box mesa-modal-box">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">GESTÃO DA CAMPANHA</span>
+          <h3>PAINEL DA MESA</h3>
+        </div>
+        <button type="button" id="closeMesaMenuBtn" class="close-btn">X</button>
+      </div>
+
+      <!-- Link de Convite da Campanha -->
+      <div class="invite-share-strip">
+        <div>
+          <span class="ledger-key">LINK DE CONVITE DA CAMPANHA</span>
+          <span id="inviteLinkText" class="invite-url-text"></span>
+        </div>
+        <button type="button" id="copyInviteLinkBtn" class="pixel-btn btn-gold">Copiar Link</button>
+      </div>
+
+      <!-- Abas Internas do Menu Mesa -->
+      <div class="mesa-tabs">
+        <button type="button" class="auth-tab active" data-mesatab="players">👥 Jogadores</button>
+        <button type="button" class="auth-tab" data-mesatab="gallery">🖼 Imagens (<span id="galleryCountTab">0</span>/30)</button>
+        <button type="button" id="tabGrimoireHistoryBtn" class="auth-tab" data-mesatab="grimoireHistory">📜 Histórico Grimório</button>
+      </div>
+
+      <!-- ABA 1: JOGADORES & SOLICITAÇÕES PENDENTES -->
+      <div id="mesaTabPlayers">
+        <div id="pendingRequestsSection" class="hidden" style="margin-bottom: 16px;">
+          <div class="list-divider" style="color: var(--gold);">⏳ SOLICITAÇÕES AGUARDANDO AUTORIZAÇÃO</div>
+          <div id="pendingPlayersList" class="hub-list"></div>
+        </div>
+
+        <div class="list-divider">🛡 AVENTUREIROS AUTORIZADOS NA MESA</div>
+        <div id="approvedPlayersList" class="hub-list"></div>
+      </div>
+
+      <!-- ABA 2: GALERIA DE IMAGENS (LIMITE 30 POR CAMPANHA) -->
+      <div id="mesaTabGallery" class="hidden">
+        <div class="quota-banner">
+          <div class="panel-row-between">
+            <span class="ledger-key">ARMAZENAMENTO DA CAMPANHA</span>
+            <strong id="galleryQuotaLabel">0 / 30 imagens</strong>
+          </div>
+          <div class="quota-bar-track">
+            <div id="galleryQuotaFill" class="quota-bar-fill" style="width: 0%;"></div>
+          </div>
+          <p id="galleryLockWarning" class="quota-lock-msg hidden">
+            🔒 Limite de 30 imagens atingido nesta campanha! Apague alguma imagem abaixo para enviar novas.
+          </p>
+        </div>
+
+        <div id="gmGalleryUploadRow" class="gallery-upload-row">
+          <input type="file" id="galleryNewImageInput" accept="image/*" class="pixel-file-input" />
+          <button type="button" id="galleryUploadBtn" class="pixel-btn btn-gold">+ Enviar Imagem</button>
+        </div>
+
+        <div id="campaignGalleryGrid" class="campaign-gallery-grid"></div>
+      </div>
+
+      <!-- ABA 3: HISTÓRICO DO GRIMÓRIO SALVO -->
+      <div id="mesaTabGrimoireHistory" class="hidden">
+        <p class="card-desc">Todas as páginas salvas no Grimório desta campanha. Clique em <strong>Abrir</strong> para editar.</p>
+        <div id="grimoireHistoryList" class="hub-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DISPARAR EFEITO / ATAQUE NO TOKEN ALVO -->
+  <div id="targetModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">MIRA TRAVADA</span>
+          <h3>LANÇAR EFEITO</h3>
+        </div>
+        <button type="button" id="closeTargetModalBtn" class="close-btn">X</button>
+      </div>
+
+      <p class="modal-desc">
+        Alvo selecionado: <strong id="targetTokenName">Alvo</strong>
+      </p>
+
+      <form id="targetEffectForm" class="login-form">
+        <label>
+          <span>CONDIÇÃO / EFEITO</span>
+          <select id="effectTypeSelect" class="pixel-select">
+            <option value="ENVENENADO">☠ Envenenado</option>
+            <option value="EM CHAMAS">🔥 Em Chamas</option>
+            <option value="ATORDOADO">💫 Atordoado</option>
+            <option value="PARALISADO">⚡ Paralisado</option>
+            <option value="AMALDIÇOADO">👁 Amaldiçoado</option>
+          </select>
+        </label>
+
+        <label>
+          <span>ATRIBUTO DO TESTE DE RESISTÊNCIA</span>
+          <select id="saveAttrSelect" class="pixel-select">
+            <option value="Constituição">Constituição (CON)</option>
+            <option value="Destreza">Destreza (DES)</option>
+            <option value="Sabedoria">Sabedoria (SAB)</option>
+            <option value="Força">Força (FOR)</option>
+            <option value="Inteligência">Inteligência (INT)</option>
+          </select>
+        </label>
+
+        <label>
+          <span>CLASSE DE DIFICULDADE (CD)</span>
+          <input type="number" id="effectDcInput" value="13" min="1" max="35" required />
+        </label>
+
+        <button type="submit" class="pixel-btn btn-crimson full-width">
+          Disparar e Exigir Teste
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: TESTE DE RESISTÊNCIA RECEBIDO -->
+  <div id="saveCheckModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="border-color: var(--crimson);">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">PERIGO IMINENTE!</span>
+          <h3 id="saveCheckTitle">TESTE DE RESISTÊNCIA</h3>
+        </div>
+      </div>
+
+      <p id="saveCheckDesc" class="modal-desc">
+        Você foi alvo de um ataque! Role 1d20 para resistir.
+      </p>
+
+      <div class="login-form">
+        <label>
+          <span>SEU BÔNUS DE RESISTÊNCIA (OPCIONAL)</span>
+          <input type="number" id="saveModInput" value="0" min="-10" max="20" />
+        </label>
+
+        <button type="button" id="rollSaveBtn" class="pixel-btn btn-gold full-width">
+          🎲 Rolar 1d20 de Resistência
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GRIMÓRIO DO MESTRE (200 PÁGINAS x 500 CARACTERES) -->
+  <div id="grimoireModal" class="modal-backdrop hidden">
+    <div class="modal-box grimoire-modal-box">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">ANOTAÇÕES SECRETAS DO MESTRE</span>
+          <h3>GRIMÓRIO ARCÂNICO (200 PÁGINAS)</h3>
+        </div>
+        <button type="button" id="closeGrimoireBtn" class="close-btn">X</button>
+      </div>
+
+      <div class="grimoire-nav-bar">
+        <button type="button" id="prevGrimoireBtn" class="pixel-btn btn-parchment">◀ Ant.</button>
+        <div class="grimoire-page-picker">
+          <span>PÁGINA</span>
+          <input type="number" id="grimoirePageInput" value="1" min="1" max="200" />
+          <span>/ 200</span>
+        </div>
+        <button type="button" id="nextGrimoireBtn" class="pixel-btn btn-parchment">Próx. ▶</button>
+      </div>
+
+      <div class="grimoire-paper">
+        <input
+          type="text"
+          id="grimoireTitleInput"
+          class="grimoire-title-input"
+          placeholder="Título da página (Ex: Encontro na Taverna)"
+          maxlength="80"
+        />
+        <textarea
+          id="grimoireContentInput"
+          class="grimoire-textarea"
+          placeholder="Escreva suas anotações desta página aqui (máximo de 500 caracteres)..."
+          maxlength="500"
+          rows="7"
+        ></textarea>
+        <div class="grimoire-footer">
+          <span id="grimoireCharCount">0 / 500 caracteres</span>
+          <span id="grimoireSaveStatus">Pronto</span>
+        </div>
+      </div>
+
+      <button type="button" id="saveGrimoireBtn" class="pixel-btn btn-crimson full-width" style="margin-top: 12px;">
+        💾 Salvar Página no Grimório
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL DE LOGIN / CRIAR CONTA (COM CONFIRMAÇÃO DE SENHA) -->
+  <div id="loginModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">PORTAL DA TAVERNA</span>
+          <h3 id="authModalTitle">ENTRAR NA MESA</h3>
+        </div>
+        <button type="button" id="closeLoginBtn" class="close-btn">X</button>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" id="tabLoginBtn" class="auth-tab active">Entrar</button>
+        <button type="button" id="tabRegisterBtn" class="auth-tab">Criar Conta</button>
+      </div>
+
+      <p class="modal-desc">
+        Com uma única conta você pode <strong>criar campanhas como Mestre</strong> ou <strong>entrar em mesas</strong> com seus personagens.
+      </p>
+
+      <form id="loginForm" class="login-form">
+        <label>
+          <span>E-MAIL DO AVENTUREIRO</span>
+          <input type="email" id="authEmailInput" placeholder="Ex: luis@rpg.com" required />
+        </label>
+
+        <label>
+          <span>SENHA RÚNICA</span>
+          <input type="password" id="authPasswordInput" placeholder="Digite sua senha" minlength="8" required />
+          <small class="field-hint">
+            Use no mínimo 8 caracteres com letras maiúsculas e minúsculas (ex.: <em>Dragao20</em>).
+          </small>
+        </label>
+
+        <label id="confirmPasswordGroup" class="hidden">
+          <span>CONFIRMAR SENHA RÚNICA</span>
+          <input type="password" id="authConfirmPasswordInput" placeholder="Digite a senha novamente" minlength="8" />
+        </label>
+
+        <button type="submit" id="authSubmitBtn" class="pixel-btn btn-crimson full-width">
+          Entrar na Taverna
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
