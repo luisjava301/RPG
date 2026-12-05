@@ -27,7 +27,7 @@
     </div>
   </div>
 
-  <!-- Cabeçalho Pixel Art (Sempre acessível, mesmo logado) -->
+  <!-- Cabeçalho Pixel Art -->
   <header id="mainHeader" class="pixel-header">
     <div class="logo" id="logoHomeBtn" title="Voltar ao início">
       <span class="logo-d20">⬣</span> REALM<span class="accent">PIXEL</span>
@@ -184,14 +184,12 @@
   </main>
 
   <!-- =========================================================
-       TELA 2: DASHBOARD DO PERFIL (ENXUTO & MODULAR)
+       TELA 2: DASHBOARD DO PERFIL
        ========================================================= -->
   <section id="profileHub" class="profile-dashboard hidden">
-    <!-- Camada preparada para receber a imagem de fundo do perfil -->
     <div class="profile-bg-layer" aria-hidden="true"></div>
 
     <div class="dashboard-container">
-      <!-- Barra Compacta de Identidade do Aventureiro -->
       <div class="dash-identity-bar">
         <div class="dash-user-left">
           <div class="profile-avatar-box">
@@ -215,7 +213,6 @@
         </div>
       </div>
 
-      <!-- Gaveta Recolhível: Editar Nome & Foto do Perfil (Fechada por padrão) -->
       <div id="editProfileDrawer" class="dash-drawer hidden">
         <div class="drawer-header">
           <h4>⚙ CONFIGURAÇÕES DO PERFIL</h4>
@@ -233,7 +230,6 @@
         </div>
       </div>
 
-      <!-- Cards Principais de Navegação do Dashboard -->
       <div class="dash-modules-grid">
         <button type="button" id="dashTabCampaigns" class="dash-module-card active">
           <span class="module-icon">⚔</span>
@@ -258,7 +254,6 @@
         </button>
       </div>
 
-      <!-- MÓDULO A: CAMPANHAS -->
       <div id="campaignsModuleView" class="dash-workspace-box">
         <div class="workspace-toolbar">
           <div>
@@ -275,7 +270,6 @@
           </div>
         </div>
 
-        <!-- Gaveta Fechada: Criar Nova Campanha -->
         <div id="createCampaignDrawer" class="dash-drawer hidden">
           <div class="drawer-header">
             <h4>🏰 CRIAR NOVA CAMPANHA (MESTRE)</h4>
@@ -296,7 +290,6 @@
           </form>
         </div>
 
-        <!-- Gaveta Fechada: Entrar com Código -->
         <div id="joinCampaignDrawer" class="dash-drawer hidden">
           <div class="drawer-header">
             <h4>🔑 SOLICITAR ENTRADA EM CAMPANHA</h4>
@@ -319,13 +312,11 @@
           </form>
         </div>
 
-        <!-- Lista de Campanhas -->
         <div id="myCampaignsList" class="dash-cards-list">
           <span class="perch-hint">Carregando campanhas...</span>
         </div>
       </div>
 
-      <!-- MÓDULO B: PERSONAGENS -->
       <div id="charactersModuleView" class="dash-workspace-box hidden">
         <div class="workspace-toolbar">
           <div>
@@ -339,7 +330,6 @@
           </div>
         </div>
 
-        <!-- Gaveta Fechada: Criar Novo Personagem -->
         <div id="createCharacterDrawer" class="dash-drawer hidden">
           <div class="drawer-header">
             <h4>✨ FORJAR NOVO PERSONAGEM</h4>
@@ -364,7 +354,6 @@
           </form>
         </div>
 
-        <!-- Lista de Personagens -->
         <div id="myCharactersList" class="dash-cards-list">
           <span class="perch-hint">Nenhum personagem criado ainda.</span>
         </div>
@@ -387,14 +376,21 @@
     </div>
 
     <div id="globalAlertBanner" class="global-alert hidden">
-      <span class="alert-skull">☠</span>
+      <span id="globalAlertIcon" class="alert-skull">☠</span>
       <div>
         <strong id="globalAlertTitle">JOGADOR X — ENVENENADO!</strong>
         <p id="globalAlertSub">Falhou no teste de resistência</p>
       </div>
     </div>
 
+    <!-- Banner de instrução de mira no tabuleiro -->
+    <div id="targetingHintBanner" class="targeting-banner hidden">
+      <span id="targetingHintText">🎯 Selecione o token alvo no mapa!</span>
+      <button type="button" id="cancelTargetingBtn" class="close-btn">Cancelar</button>
+    </div>
+
     <div class="vtt-layout">
+      <!-- Dock Lateral Esquerdo -->
       <nav class="vtt-grouped-dock" aria-label="Menu da Mesa">
         <div class="dock-group">
           <span class="dock-group-label">GUILD</span>
@@ -406,10 +402,18 @@
         </div>
 
         <div class="dock-group">
-          <span class="dock-group-label">AÇÃO</span>
-          <button type="button" id="targetModeBtn" class="dock-btn dock-crimson" title="Mirar efeito em um token">
-            <span class="dock-icon">🎯</span>
-            <span>Mirar</span>
+          <span class="dock-group-label">ABAS</span>
+          <button type="button" id="dockTabTokens" class="dock-btn dock-active" title="Mapa, Meus Heróis e Tokens">
+            <span class="dock-icon">🎒</span>
+            <span>Tokens</span>
+          </button>
+          <button type="button" id="dockTabEffects" class="dock-btn dock-crimson" title="Efeitos de Combate e Condições">
+            <span class="dock-icon">✨</span>
+            <span>Efeitos</span>
+          </button>
+          <button type="button" id="dockTabRuler" class="dock-btn" title="Régua de Distância e Área">
+            <span class="dock-icon">📏</span>
+            <span>Régua</span>
           </button>
         </div>
 
@@ -429,44 +433,104 @@
         </div>
       </nav>
 
+      <!-- Barra Lateral Esquerda (Alterna entre Tokens / Efeitos / Régua) -->
       <aside class="vtt-sidebar left-bar">
-        <div id="gmMapBox" class="tool-panel hidden">
-          <div class="panel-row-between">
-            <h4>🗺 MAPA</h4>
-            <span id="assetQuotaMini" class="quota-pill">0/30 imgs</span>
+        <!-- ABA 1: TOKENS & MAPA -->
+        <div id="sidebarTokensView" class="sidebar-tab-content">
+          <div id="gmMapBox" class="tool-panel hidden">
+            <div class="panel-row-between">
+              <h4>🗺 MAPA</h4>
+              <span id="assetQuotaMini" class="quota-pill">0/30 imgs</span>
+            </div>
+            <input type="file" id="mapFileInput" accept="image/*" class="pixel-file-input" />
+            <button type="button" id="uploadMapBtn" class="pixel-btn btn-gold full-width">Projetar Mapa</button>
           </div>
-          <input type="file" id="mapFileInput" accept="image/*" class="pixel-file-input" />
-          <button type="button" id="uploadMapBtn" class="pixel-btn btn-gold full-width">Projetar Mapa</button>
+
+          <div class="tool-panel">
+            <h4>🧙 MEUS HERÓIS</h4>
+            <div id="quickSpawnCharsList" class="quick-chars-list">
+              <span class="tool-tip">Crie heróis no Perfil para invocá-los aqui.</span>
+            </div>
+          </div>
+
+          <div class="tool-panel">
+            <h4>➕ TOKEN RÁPIDO</h4>
+            <input type="text" id="tokenNameInput" placeholder="Nome (Ex: Goblin)" />
+            <input type="file" id="tokenFileInput" accept="image/*" class="pixel-file-input" />
+            <button type="button" id="addTokenBtn" class="pixel-btn btn-crimson full-width">Colocar no Mapa</button>
+            <span class="tool-tip">Passe o mouse no token para usar <strong>- / +</strong> (ajustar quadrados) ou <strong>X</strong> (apagar).</span>
+          </div>
         </div>
 
-        <div class="tool-panel">
-          <h4>🧙 MEUS HERÓIS</h4>
-          <div id="quickSpawnCharsList" class="quick-chars-list">
-            <span class="tool-tip">Crie heróis no Perfil para invocá-los aqui.</span>
+        <!-- ABA 2: EFEITOS & CONDIÇÕES -->
+        <div id="sidebarEffectsView" class="sidebar-tab-content hidden">
+          <div class="tool-panel">
+            <h4>✨ EFEITOS & CONDIÇÕES</h4>
+            <p class="tool-tip">Escolha um efeito ilustrativo e clique no token alvo para enviar o teste de CD.</p>
+            <input type="text" id="effectSearchInput" placeholder="Filtrar efeito..." />
           </div>
+
+          <div id="effectsCatalogList" class="effects-catalog-list"></div>
         </div>
 
-        <div class="tool-panel">
-          <h4>➕ TOKEN RÁPIDO</h4>
-          <input type="text" id="tokenNameInput" placeholder="Nome (Ex: Goblin)" />
-          <input type="file" id="tokenFileInput" accept="image/*" class="pixel-file-input" />
-          <button type="button" id="addTokenBtn" class="pixel-btn btn-crimson full-width">Colocar no Mapa</button>
+        <!-- ABA 3: RÉGUA TÁTICA -->
+        <div id="sidebarRulerView" class="sidebar-tab-content hidden">
+          <div class="tool-panel">
+            <h4>📏 RÉGUA TÁTICA</h4>
+            <p class="tool-tip">Escala padrão: <strong>1 quadrado = 1,5 m (5 pés)</strong>. Clique e arraste no mapa para medir.</p>
+
+            <button type="button" id="toggleRulerBtn" class="pixel-btn btn-gold full-width">
+              📏 Ativar Régua
+            </button>
+
+            <div class="ruler-shapes-grid">
+              <button type="button" class="pixel-btn btn-ghost ruler-shape-btn active" data-rulershape="line">
+                📏 Linha
+              </button>
+              <button type="button" class="pixel-btn btn-ghost ruler-shape-btn" data-rulershape="circle">
+                ⭕ Círculo
+              </button>
+              <button type="button" class="pixel-btn btn-ghost ruler-shape-btn" data-rulershape="cube">
+                ⬛ Cubo
+              </button>
+            </div>
+
+            <div id="rulerReadoutBox" class="ruler-readout-box">
+              <span class="ledger-key">MEDIÇÃO ATUAL</span>
+              <strong id="rulerDistanceText">0,0 m (0 quad.)</strong>
+              <small id="rulerSubText">Selecione o formato e arraste sobre o tabuleiro.</small>
+            </div>
+
+            <label class="pixel-checkbox-row">
+              <input type="checkbox" id="shareRulerCheck" checked />
+              <span>Mostrar medição para toda a mesa</span>
+            </label>
+
+            <button type="button" id="clearRulerBtn" class="pixel-btn btn-crimson full-width">
+              🗑 Limpar Régua
+            </button>
+          </div>
         </div>
       </aside>
 
+      <!-- Tabuleiro Central -->
       <div class="vtt-board-wrapper">
         <div id="vttBoard" class="vtt-board">
           <img id="vttMapImage" class="vtt-map-img hidden" alt="Mapa da Campanha" />
           <div id="emptyMapPlaceholder" class="empty-map-msg">
             <span>⚔</span>
             <p>Aguardando o Mestre projetar o mapa da cena...</p>
-            <small>Arraste tokens livremente sobre a grade tática.</small>
+            <small>Os tokens se encaixam automaticamente nos quadrados da grade.</small>
           </div>
           <div class="vtt-grid-overlay"></div>
+          <div id="gridSnapPreview" class="grid-snap-preview hidden"></div>
           <div id="tokensLayer" class="tokens-layer"></div>
+          <canvas id="rulerCanvas" class="board-overlay-canvas"></canvas>
+          <canvas id="vfxCanvas" class="board-overlay-canvas"></canvas>
         </div>
       </div>
 
+      <!-- Barra Lateral Direita (Dados & Chat) -->
       <aside class="vtt-sidebar right-bar">
         <div class="tool-panel">
           <h4>🎲 DADOS</h4>
@@ -505,7 +569,7 @@
        MODAIS DO DASHBOARD & DA MESA
        ========================================================= -->
 
-  <!-- MODAL: OPÇÕES DA CAMPANHA (EDITAR / COPIAR LINK / APAGAR) -->
+  <!-- MODAL: OPÇÕES DA CAMPANHA -->
   <div id="campaignOptionsModal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-header">
@@ -572,7 +636,7 @@
     </div>
   </div>
 
-  <!-- MODAL "MESA": JOGADORES / APROVAÇÕES / GALERIA 30 IMGS / HISTÓRICO GRIMÓRIO -->
+  <!-- MODAL "MESA" -->
   <div id="mesaMenuModal" class="modal-backdrop hidden">
     <div class="modal-box mesa-modal-box">
       <div class="modal-header">
@@ -636,16 +700,18 @@
     </div>
   </div>
 
-  <!-- MODAL: DISPARAR EFEITO / ATAQUE NO TOKEN ALVO -->
+  <!-- MODAL: EMISSÁRIO CONFIGURA O EFEITO / ATAQUE NO TOKEN ALVO -->
   <div id="targetModal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-header">
         <div>
-          <span class="modal-kicker">MIRA TRAVADA</span>
-          <h3>LANÇAR EFEITO</h3>
+          <span class="modal-kicker">MIRA TRAVADA NO TABULEIRO</span>
+          <h3>LANÇAR EFEITO / CONDIÇÃO</h3>
         </div>
         <button type="button" id="closeTargetModalBtn" class="close-btn">X</button>
       </div>
+
+      <div id="targetEffectPreview" class="effect-modal-preview"></div>
 
       <p class="modal-desc">
         Alvo selecionado: <strong id="targetTokenName">Alvo</strong>
@@ -653,67 +719,84 @@
 
       <form id="targetEffectForm" class="login-form">
         <label>
-          <span>CONDIÇÃO / EFEITO</span>
-          <select id="effectTypeSelect" class="pixel-select">
-            <option value="ENVENENADO">☠ Envenenado</option>
-            <option value="EM CHAMAS">🔥 Em Chamas</option>
-            <option value="ATORDOADO">💫 Atordoado</option>
-            <option value="PARALISADO">⚡ Paralisado</option>
-            <option value="AMALDIÇOADO">👁 Amaldiçoado</option>
-          </select>
+          <span>EFEITO / CONDIÇÃO</span>
+          <select id="effectTypeSelect" class="pixel-select"></select>
         </label>
 
-        <label>
-          <span>ATRIBUTO DO TESTE DE RESISTÊNCIA</span>
-          <select id="saveAttrSelect" class="pixel-select">
-            <option value="Constituição">Constituição (CON)</option>
-            <option value="Destreza">Destreza (DES)</option>
-            <option value="Sabedoria">Sabedoria (SAB)</option>
-            <option value="Força">Força (FOR)</option>
-            <option value="Inteligência">Inteligência (INT)</option>
-          </select>
-        </label>
+        <div class="two-inputs">
+          <label>
+            <span>TESTE DE RESISTÊNCIA</span>
+            <select id="saveAttrSelect" class="pixel-select">
+              <option value="Constituição">Constituição (CON)</option>
+              <option value="Destreza">Destreza (DES)</option>
+              <option value="Sabedoria">Sabedoria (SAB)</option>
+              <option value="Força">Força (FOR)</option>
+              <option value="Inteligência">Inteligência (INT)</option>
+              <option value="Carisma">Carisma (CAR)</option>
+            </select>
+          </label>
 
-        <label>
-          <span>CLASSE DE DIFICULDADE (CD)</span>
-          <input type="number" id="effectDcInput" value="13" min="1" max="35" required />
+          <label>
+            <span>NÍVEL DA CD</span>
+            <input type="number" id="effectDcInput" value="13" min="1" max="35" required />
+          </label>
+        </div>
+
+        <label class="pixel-checkbox-row danger-check-box">
+          <input type="checkbox" id="senderDisadvantageCheck" />
+          <span>⚠️ Alvo está em <strong>DESVANTAGEM</strong> (girar 2d20 e pegar o menor)</span>
         </label>
 
         <button type="submit" class="pixel-btn btn-crimson full-width">
-          Disparar e Exigir Teste
+          🎯 Enviar Teste Obrigatório ao Alvo
         </button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: TESTE DE RESISTÊNCIA RECEBIDO -->
+  <!-- MODAL: JOGADOR ALVO RECEBE O TESTE OBRIGATÓRIO DE CD -->
   <div id="saveCheckModal" class="modal-backdrop hidden">
     <div class="modal-box" style="border-color: var(--crimson);">
       <div class="modal-header">
         <div>
-          <span class="modal-kicker">PERIGO IMINENTE!</span>
+          <span class="modal-kicker">TESTE OBRIGATÓRIO RECEBIDO!</span>
           <h3 id="saveCheckTitle">TESTE DE RESISTÊNCIA</h3>
         </div>
       </div>
 
+      <div id="incomingEffectPreview" class="effect-modal-preview"></div>
+
       <p id="saveCheckDesc" class="modal-desc">
-        Você foi alvo de um ataque! Role 1d20 para resistir.
+        Você recebeu um efeito! Role o dado para resistir à CD.
       </p>
+
+      <div id="disadvantageAlertBox" class="disadvantage-banner hidden">
+        ⚠️ <strong>DESVANTAGEM APLICADA PELO EMISSÁRIO!</strong> Você girará 2 dados e valerá o <strong>MENOR</strong> resultado.
+      </div>
 
       <div class="login-form">
         <label>
-          <span>SEU BÔNUS DE RESISTÊNCIA (OPCIONAL)</span>
-          <input type="number" id="saveModInput" value="0" min="-10" max="20" />
+          <span>SEU MODIFICADOR DE TESTE (SE TIVER)</span>
+          <input type="number" id="saveModInput" value="0" min="-15" max="25" />
         </label>
 
+        <label class="pixel-checkbox-row advantage-check-box">
+          <input type="checkbox" id="targetAdvantageCheck" />
+          <span>✨ Tenho <strong>VANTAGEM</strong> neste teste (girar 2d20 e pegar o maior)</span>
+        </label>
+
+        <div id="rollModeIndicator" class="roll-mode-pill">
+          Modo de rolagem: <strong>Normal (1d20)</strong>
+        </div>
+
         <button type="button" id="rollSaveBtn" class="pixel-btn btn-gold full-width">
-          🎲 Rolar 1d20 de Resistência
+          🎲 Jogar Dado Obrigatório
         </button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: GRIMÓRIO DO MESTRE (200 PÁGINAS x 500 CARACTERES) -->
+  <!-- MODAL: GRIMÓRIO DO MESTRE -->
   <div id="grimoireModal" class="modal-backdrop hidden">
     <div class="modal-box grimoire-modal-box">
       <div class="modal-header">

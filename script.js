@@ -1,11 +1,12 @@
 // =========================================================
 // 0. CONFIGURAÇÃO DO SUPABASE (COLE SUAS 2 CHAVES AQUI)
 // =========================================================
-const RAW_SUPABASE_URL = 'https://gcfhytakhwwjgquhqtzi.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_7SkmcdhYGzYCDEzcpqQL_w_Kh-G5HDn';
+const RAW_SUPABASE_URL = 'https://SEU-PROJETO.supabase.co';
+const SUPABASE_ANON_KEY = 'SUA_PUBLISHABLE_KEY_AQUI';
 
 const SUPABASE_URL = RAW_SUPABASE_URL.trim().replace(/\/rest\/v1\/?$/, '');
 const MAX_CAMPAIGN_IMAGES = 30;
+const GRID_SIZE = 28; // Cada quadrado do tabuleiro = 28px (1,5 m / 5 pés)
 
 const supabaseClient =
   window.supabase &&
@@ -76,6 +77,9 @@ const logoHomeBtn = document.getElementById('logoHomeBtn');
 const mainEl = document.getElementById('mainContainer');
 const profileHub = document.getElementById('profileHub');
 const floatingD20 = document.getElementById('floatingD20');
+const vttWorkspace = document.getElementById('vttWorkspace');
+const mainHeader = document.getElementById('mainHeader');
+const worldCanvas = document.getElementById('worldCanvas');
 
 function setActiveNavTarget(targetName) {
   navLinks.forEach((link) => {
@@ -94,16 +98,13 @@ function goToLandingSection(sectionId) {
 
   setActiveNavTarget(sectionId);
   const el = document.getElementById(sectionId);
-  if (el) {
-    el.scrollIntoView({ behavior: 'smooth' });
-  }
+  if (el) el.scrollIntoView({ behavior: 'smooth' });
 }
 
 document.querySelectorAll('[data-nav]').forEach((el) => {
   el.addEventListener('click', (e) => {
     e.preventDefault();
-    const target = el.dataset.nav;
-    goToLandingSection(target);
+    goToLandingSection(el.dataset.nav);
   });
 });
 
@@ -112,14 +113,10 @@ logoHomeBtn.addEventListener('click', () => goToLandingSection('home'));
 function updateNavHighlightOnScroll() {
   if (mainEl.classList.contains('hidden')) return;
   const scrollPos = window.scrollY + 240;
-  const sections = ['home', 'sobre', 'contato'];
   let current = 'home';
-
-  for (const id of sections) {
+  for (const id of ['home', 'sobre', 'contato']) {
     const sec = document.getElementById(id);
-    if (sec && scrollPos >= sec.offsetTop) {
-      current = id;
-    }
+    if (sec && scrollPos >= sec.offsetTop) current = id;
   }
   setActiveNavTarget(current);
 }
@@ -350,7 +347,6 @@ function drawDragonHoardScene() {
 // =========================================================
 // 4. ÁRVORE ÉLFICA + COBRA COM Z-ORDER + SALTO AO CONTATO
 // =========================================================
-const worldCanvas = document.getElementById('worldCanvas');
 const wCtx = worldCanvas.getContext('2d');
 wCtx.imageSmoothingEnabled = false;
 
@@ -452,9 +448,10 @@ function drawElvenWorld() {
     if (dist < 90) fx += (fx - mouse.x) * 0.15;
 
     const pulse = 0.4 + Math.sin(tick * 0.08 + idx) * 0.45;
-    wCtx.fillStyle = idx % 2 === 0
-      ? `rgba(46, 196, 182, ${pulse})`
-      : `rgba(255, 230, 128, ${pulse})`;
+    wCtx.fillStyle =
+      idx % 2 === 0
+        ? `rgba(46, 196, 182, ${pulse})`
+        : `rgba(255, 230, 128, ${pulse})`;
     wCtx.fillRect(Math.round(fx), Math.round(fy), f.size, f.size);
   });
 }
@@ -511,13 +508,13 @@ const tomePages = [
   {
     chapter: 'CAPÍTULO I • PÁGINA 1 DE 3',
     title: 'Tabuleiro Tático em Pixel Art',
-    text: 'Crie seus personagens no seu perfil antes da sessão. Ao entrar na campanha do Mestre, aguarde sua aprovação na guilda e posicione seu herói no mapa em tempo real.',
+    text: 'Crie seus personagens no seu perfil antes da sessão. Ao entrar na campanha do Mestre, aguarde sua aprovação na guilda e posicione seu herói nos quadrados do mapa.',
     art: 'map',
   },
   {
     chapter: 'CAPÍTULO II • PÁGINA 2 DE 3',
-    title: 'Mira, Testes de CD e Status',
-    text: 'Mire em qualquer token para lançar veneno, fogo ou magias. Se o alvo falhar no teste de resistência contra a CD, o status aparece na tela para toda a mesa com aura pixelada.',
+    title: 'Efeitos, Testes de CD e Régua',
+    text: 'Escolha entre 17 efeitos e condições ilustradas, desafie alvos com CD, vantagem ou desvantagem e meça distâncias em linha, círculo ou cubo.',
     art: 'poison',
   },
   {
@@ -662,9 +659,7 @@ const authSubmitBtn = document.getElementById('authSubmitBtn');
 const confirmPasswordGroup = document.getElementById('confirmPasswordGroup');
 const authConfirmPasswordInput = document.getElementById('authConfirmPasswordInput');
 
-const mainHeader = document.getElementById('mainHeader');
 const logoutBtn = document.getElementById('logoutBtn');
-
 const profileAvatarImg = document.getElementById('profileAvatarImg');
 const profileAvatarFallback = document.getElementById('profileAvatarFallback');
 const profileNameDisplay = document.getElementById('profileNameDisplay');
@@ -878,7 +873,7 @@ openCreateCharDrawerBtn.addEventListener('click', () => {
 closeCreateCharBtn.addEventListener('click', () => createCharacterDrawer.classList.add('hidden'));
 
 // =========================================================
-// 8. PERFIL DO JOGADOR (NOME E FOTO PERMANENTE)
+// 8. PERFIL DO JOGADOR
 // =========================================================
 async function loadUserProfile() {
   const defaultName = currentUser.email ? currentUser.email.split('@')[0] : 'Aventureiro';
@@ -972,7 +967,7 @@ profileAvatarInput.addEventListener('change', async () => {
 });
 
 // =========================================================
-// 9. PERSONAGENS (CRIAR, EDITAR E APAGAR)
+// 9. PERSONAGENS
 // =========================================================
 const editCharacterModal = document.getElementById('editCharacterModal');
 const closeEditCharModalBtn = document.getElementById('closeEditCharModalBtn');
@@ -1018,7 +1013,11 @@ function renderCharactersList() {
       <div class="hub-item-card">
         <div class="hub-item-info">
           <div class="hub-thumb">
-            ${ch.avatar_url && !ch.avatar_url.startsWith('blob:') ? `<img src="${escapeHtml(ch.avatar_url)}" alt="${escapeHtml(ch.name)}" />` : escapeHtml(ch.name.slice(0, 2).toUpperCase())}
+            ${
+              ch.avatar_url && !ch.avatar_url.startsWith('blob:')
+                ? `<img src="${escapeHtml(ch.avatar_url)}" alt="${escapeHtml(ch.name)}" />`
+                : escapeHtml(ch.name.slice(0, 2).toUpperCase())
+            }
           </div>
           <div>
             <strong class="hub-item-title">${escapeHtml(ch.name)}</strong>
@@ -1130,7 +1129,7 @@ window.deleteCharacter = async function (charId) {
 };
 
 // =========================================================
-// 10. CAMPANHAS (CRIAR, EDITAR, APAGAR, ENTRAR POR CÓDIGO)
+// 10. CAMPANHAS
 // =========================================================
 const campaignOptionsModal = document.getElementById('campaignOptionsModal');
 const closeCampaignOptionsBtn = document.getElementById('closeCampaignOptionsBtn');
@@ -1464,9 +1463,311 @@ window.enterCampaignById = async function (campaignId, role, charName) {
 };
 
 // =========================================================
-// 11. TABULEIRO TÁTICO VTT
+// 11. CATÁLOGO DE 17 EFEITOS & CONDIÇÕES COM ILUSTRAÇÕES
 // =========================================================
-const vttWorkspace = document.getElementById('vttWorkspace');
+const EFFECTS_CATALOG = [
+  {
+    id: 'CORTE',
+    name: 'Corte',
+    category: 'Ataque Físico',
+    defaultAttr: 'Destreza',
+    icon: '⚔️',
+    color: '#e63946',
+    desc: 'Golpe cortante de lâmina que rasga a guarda do alvo e provoca sangramento visual.',
+    svg: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+      <rect x="11" y="1" width="3" height="2" fill="#ffe680"/>
+      <rect x="9" y="3" width="3" height="2" fill="#e2e8f0"/>
+      <rect x="7" y="5" width="3" height="2" fill="#ffffff"/>
+      <rect x="5" y="7" width="3" height="2" fill="#cbd5e1"/>
+      <rect x="3" y="9" width="3" height="2" fill="#e63946"/>
+      <rect x="2" y="11" width="2" height="2" fill="#f4b41a"/>
+      <rect x="1" y="13" width="2" height="2" fill="#7a0c12"/>
+      <rect x="8" y="9" width="5" height="1" fill="#ff4d6d"/>
+      <rect x="6" y="11" width="6" height="1" fill="#e63946"/>
+    </svg>`,
+  },
+  {
+    id: 'FLECHA',
+    name: 'Flecha',
+    category: 'Ataque à Distância',
+    defaultAttr: 'Destreza',
+    icon: '🏹',
+    color: '#f4b41a',
+    desc: 'Disparo perfurante de alta velocidade que atravessa o campo até atingir o alvo.',
+    svg: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+      <rect x="11" y="2" width="3" height="3" fill="#cbd5e1"/>
+      <rect x="13" y="1" width="2" height="2" fill="#ffffff"/>
+      <rect x="9" y="5" width="2" height="2" fill="#c98a1e"/>
+      <rect x="7" y="7" width="2" height="2" fill="#c98a1e"/>
+      <rect x="5" y="9" width="2" height="2" fill="#c98a1e"/>
+      <rect x="2" y="10" width="3" height="2" fill="#e63946"/>
+      <rect x="4" y="12" width="2" height="3" fill="#e63946"/>
+      <rect x="1" y="13" width="2" height="2" fill="#ffe680"/>
+    </svg>`,
+  },
+  {
+    id: 'AGARRADO',
+    name: 'Agarrado',
+    category: 'Condição',
+    defaultAttr: 'Força',
+    icon: '✊',
+    color: '#ff9f1c',
+    desc: 'Deslocamento vira 0 e há desvantagem em ataques contra outros alvos.',
+    svg: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+      <rect x="3" y="4" width="2" height="5" fill="#ff9f1c"/>
+      <rect x="6" y="2" width="2" height="6" fill="#f4b41a"/>
+      <rect x="9" y="2" width="2" height="6" fill="#ff9f1c"/>
+      <rect x="12" y="4" width="2" height="5" fill="#f4b41a"/>
+      <rect x="4" y="8" width="9" height="4" fill="#d97706"/>
+      <rect x="5" y="12" width="7" height="3" fill="#92400e"/>
+    </svg>`,
+  },
+  {
+    id: 'AMEDRONTADO',
+    name: 'Amedrontado',
+    category: 'Condição',
+    defaultAttr: 'Sabedoria',
+    icon: '😱',
+    color: '#a855f7',
+    desc: 'Não pode se aproximar da fonte e tem desvantagem em testes e ataques enquanto ela estiver à vista.',
+    svg: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+      <rect x="4" y="2" width="8" height="2" fill="#c084fc"/>
+      <rect x="3" y="4" width="10" height="6" fill="#9333ea"/>
+      <rect x="5" y="6" width="2" height="2" fill="#09060d"/>
+      <rect x="9" y="6" width="2" height="2" fill="#09060d"/>
+      <rect x="6" y="10" width="4" height="3" fill="#c084fc"/>
+      <rect x="7" y="11" width="2" height="3" fill="#09060d"/>
+    </svg>`,
+  },
+  {
+    id: 'ATORDOADO',
+    name: 'Atordoado',
+    category: 'Condição',
+    defaultAttr: 'Constituição',
+    icon: '💫',
+    color: '#ffe680',
+    desc: 'Fica incapacitado, não se move, fala com dificuldade, falha automaticamente em testes de resistência de Força e Destreza, e ataques contra o alvo têm vantagem.',
+    svg: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+      <rect x="3" y="3" width="2" height="2" fill="#ffe680"/>
+      <rect x="11" y="2" width="2" height="2" fill="#f4b41a"/>
+      <rect x="7" y="5" width="2" height="2" fill="#ffffff"/>
+      <rect x="2" y="8" width="12" height="1" fill="#f4b41a"/>
+      <rect x="4" y="11" width="2" height="2" fill="#ffe680"/>
+      <rect x="10" y="10" width="2" height="2" fill="#f4b41a"/>
+    </svg>`,
+  },
+  {
+    id: 'CAÍDO',
+    name: 'Caído',
+    category: 'Condição',
+    defaultAttr: 'Destreza',
+    icon: '⬇️',
+    color: '#fb7185',
+    desc: 'Só pode se mover rastejando (ou gastar metade do deslocamento para levantar); tem desvantagem nos próprios ataques; ataques corpo a corpo a 1,5 m têm vantagem e à distância têm desvantagem.',
+    svg: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+      <rect x="7" y="2" width="2" height="6" fill="#fb7185"/>
+      <rect x="5" y="6" width="6" height="2" fill="#e63946"/>
+      <rect x="6" y="8" width="4" height="2" fill="#e63946"/>
+      <rect x="2" y="12" width="12" height="2" fill="#94a3b8"/>
+    </svg>`,
+  },
+  {
+    id: 'CEGO',
+    name: 'Cego',
+    category: 'Condição',
+    defaultAttr: 'Constituição',
+    icon: '🙈',
+    color: '#64748b',
+    desc: 'Não enxerga, falha em testes que dependem de visão, tem desvantagem nos ataques e sofre vantagem em ataques contra si.',
+    svg: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+      <rect x="3" y="6" width="10" height="4" fill="#94a3b8"/>
+      <rect x="6" y="6" width="4" height="4" fill="#1e293b"/>
+      <rect x="2" y="3" width="2" height="2" fill="#e63946"/>
+      <rect x="5" y="5" width="2" height="2" fill="#e63946"/>
+      <rect x="8" y="8" width="2" height="2" fill="#e63946"/>
+      <rect x="11" y="11" width="2" height="2" fill="#e63946"/>
+    </svg>`,
+  },
+  {
+    id: 'ENFEITIÇADO',
+    name: 'Enfeitiçado',
+    category: 'Condição',
+    defaultAttr: 'Sabedoria',
+    icon: '💖',
+    color: '#f472b6',
+    desc: 'Não pode atacar ou causar efeitos nocivos a quem o encantou, e o encantador tem vantagem em interações sociais.',
+    svg: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+      <rect x="3" y="4" width="3" height="2" fill="#f472b6"/>
+      <rect x="10" y="4" width="3" height="2" fill="#f472b6"/>
+      <rect x="2" y="6" width="12" height="3" fill="#ec4899"/>
+      <rect x="4" y="9" width="8" height="2" fill="#db2777"/>
+      <rect x="6" y="11" width="4" height="2" fill="#be185d"/>
+      <rect x="7" y="13" width="2" height="1" fill="#be185d"/>
+    </svg>`,
+  },
+  {
+    id: 'ENVENENADO',
+    name: 'Envenenado',
+    category: 'Condição',
+    defaultAttr: 'Constituição',
+    icon: '☠️',
+    color: '#40916c',
+    desc: 'Desvantagem em rolagens de ataque e testes de habilidade.',
+    svg: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+      <rect x="6" y="2" width="4" height="2" fill="#d97706"/>
+      <rect x="5" y="4" width="6" height="2" fill="#95d5b2"/>
+      <rect x="4" y="6" width="8" height="7" fill="#2d6a4f"/>
+      <rect x="5" y="7" width="6" height="5" fill="#52b788"/>
+      <rect x="7" y="9" width="2" height="2" fill="#081c15"/>
+    </svg>`,
+  },
+  {
+    id: 'EXAUSTÃO',
+    name: 'Exaustão',
+    category: 'Condição Cumulativa (1–6)',
+    defaultAttr: 'Constituição',
+    icon: '🪫',
+    color: '#f97316',
+    desc: 'Nível cumulativo (até 6) de cansaço extremo que vai piorando o desempenho do personagem — no nível 6, resulta em morte. (Na versão de 2024, cada nível reduz testes com d20 em 2 × nível e deslocamento em 1,5 m por nível; na de 2014, cada nível aplica efeitos graduais até o limite).',
+    svg: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+      <rect x="4" y="2" width="8" height="2" fill="#cbd5e1"/>
+      <rect x="5" y="4" width="6" height="2" fill="#64748b"/>
+      <rect x="7" y="6" width="2" height="3" fill="#f97316"/>
+      <rect x="5" y="9" width="6" height="3" fill="#ea580c"/>
+      <rect x="4" y="12" width="8" height="2" fill="#cbd5e1"/>
+    </svg>`,
+  },
+  {
+    id: 'IMPEDIDO',
+    name: 'Impedido',
+    category: 'Condição',
+    defaultAttr: 'Força',
+    icon: '⛓️',
+    color: '#94a3b8',
+    desc: 'Deslocamento 0, desvantagem em ataques e em testes de Destreza, e ataques contra o alvo têm vantagem.',
+    svg: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+      <rect x="2" y="3" width="4" height="3" fill="#94a3b8"/>
+      <rect x="5" y="5" width="4" height="3" fill="#cbd5e1"/>
+      <rect x="8" y="7" width="4" height="3" fill="#94a3b8"/>
+      <rect x="11" y="9" width="3" height="4" fill="#cbd5e1"/>
+      <rect x="3" y="10" width="4" height="3" fill="#64748b"/>
+    </svg>`,
+  },
+  {
+    id: 'INCAPACITADO',
+    name: 'Incapacitado',
+    category: 'Condição',
+    defaultAttr: 'Constituição',
+    icon: '🚫',
+    color: '#ef4444',
+    desc: 'Não pode realizar ações, ações bônus ou reações (e não mantém concentração).',
+    svg: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+      <rect x="4" y="2" width="8" height="2" fill="#ef4444"/>
+      <rect x="2" y="4" width="2" height="8" fill="#ef4444"/>
+      <rect x="12" y="4" width="2" height="8" fill="#ef4444"/>
+      <rect x="4" y="12" width="8" height="2" fill="#ef4444"/>
+      <rect x="5" y="5" width="2" height="2" fill="#fca5a5"/>
+      <rect x="7" y="7" width="2" height="2" fill="#fca5a5"/>
+      <rect x="9" y="9" width="2" height="2" fill="#fca5a5"/>
+    </svg>`,
+  },
+  {
+    id: 'INCONSCIENTE',
+    name: 'Inconsciente',
+    category: 'Condição',
+    defaultAttr: 'Constituição',
+    icon: '💤',
+    color: '#38bdf8',
+    desc: 'Fica incapacitado e caído, solta o que segura, tem deslocamento 0, falha em resistências de Força/Destreza e ataques a 1,5 m têm vantagem e acerto crítico automático.',
+    svg: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+      <rect x="8" y="2" width="5" height="1" fill="#7dd3fc"/>
+      <rect x="10" y="3" width="2" height="1" fill="#7dd3fc"/>
+      <rect x="8" y="4" width="5" height="1" fill="#7dd3fc"/>
+      <rect x="3" y="7" width="4" height="1" fill="#38bdf8"/>
+      <rect x="4" y="8" width="2" height="1" fill="#38bdf8"/>
+      <rect x="3" y="9" width="4" height="1" fill="#38bdf8"/>
+      <rect x="6" y="11" width="3" height="3" fill="#0284c7"/>
+    </svg>`,
+  },
+  {
+    id: 'INVISÍVEL',
+    name: 'Invisível',
+    category: 'Condição',
+    defaultAttr: 'Sabedoria',
+    icon: '👻',
+    color: '#4cc9f0',
+    desc: 'Ataques contra o alvo têm desvantagem, seus ataques têm vantagem e ele pode se esconder com mais facilidade.',
+    svg: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+      <rect x="5" y="2" width="6" height="1" fill="#4cc9f0"/>
+      <rect x="3" y="4" width="1" height="4" fill="#4cc9f0"/>
+      <rect x="12" y="4" width="1" height="4" fill="#4cc9f0"/>
+      <rect x="6" y="6" width="1" height="2" fill="#bde0fe"/>
+      <rect x="9" y="6" width="1" height="2" fill="#bde0fe"/>
+      <rect x="3" y="10" width="1" height="3" fill="#4cc9f0"/>
+      <rect x="12" y="10" width="1" height="3" fill="#4cc9f0"/>
+      <rect x="5" y="13" width="2" height="1" fill="#4cc9f0"/>
+      <rect x="9" y="13" width="2" height="1" fill="#4cc9f0"/>
+    </svg>`,
+  },
+  {
+    id: 'PARALISADO',
+    name: 'Paralisado',
+    category: 'Condição',
+    defaultAttr: 'Constituição',
+    icon: '⚡',
+    color: '#facc15',
+    desc: 'Fica incapacitado, deslocamento 0, falha automática em resistências de Força/Destreza e ataques a 1,5 m têm vantagem e acerto crítico automático.',
+    svg: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+      <rect x="8" y="1" width="3" height="3" fill="#fef08a"/>
+      <rect x="6" y="4" width="4" height="3" fill="#facc15"/>
+      <rect x="5" y="7" width="6" height="2" fill="#ffffff"/>
+      <rect x="7" y="9" width="3" height="3" fill="#facc15"/>
+      <rect x="5" y="12" width="3" height="3" fill="#eab308"/>
+    </svg>`,
+  },
+  {
+    id: 'PETRIFICADO',
+    name: 'Petrificado',
+    category: 'Condição',
+    defaultAttr: 'Constituição',
+    icon: '🗿',
+    color: '#9ca3af',
+    desc: 'Vira pedra/substância inanimada, ganha resistência a dano, fica imune a veneno e incapacitado.',
+    svg: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+      <rect x="5" y="2" width="6" height="4" fill="#9ca3af"/>
+      <rect x="4" y="6" width="8" height="6" fill="#6b7280"/>
+      <rect x="7" y="4" width="1" height="4" fill="#1f2937"/>
+      <rect x="8" y="8" width="2" height="2" fill="#1f2937"/>
+      <rect x="3" y="12" width="10" height="2" fill="#4b5563"/>
+    </svg>`,
+  },
+  {
+    id: 'SURDO',
+    name: 'Surdo',
+    category: 'Condição',
+    defaultAttr: 'Constituição',
+    icon: '🔇',
+    color: '#f87171',
+    desc: 'Não ouve e falha automaticamente em testes que dependem de audição.',
+    svg: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+      <rect x="4" y="3" width="4" height="2" fill="#fbbf24"/>
+      <rect x="3" y="5" width="2" height="5" fill="#fbbf24"/>
+      <rect x="5" y="6" width="2" height="3" fill="#d97706"/>
+      <rect x="4" y="10" width="3" height="3" fill="#fbbf24"/>
+      <rect x="10" y="5" width="2" height="2" fill="#ef4444"/>
+      <rect x="12" y="7" width="2" height="2" fill="#ef4444"/>
+      <rect x="10" y="9" width="2" height="2" fill="#ef4444"/>
+    </svg>`,
+  },
+];
+
+function getEffectById(id) {
+  return EFFECTS_CATALOG.find((ef) => ef.id === id) || EFFECTS_CATALOG[0];
+}
+
+// =========================================================
+// 12. TABULEIRO TÁTICO VTT (GRADE, TAMANHO TOKEN, EFEITOS, RÉGUA)
+// =========================================================
 const vttRoleTag = document.getElementById('vttRoleTag');
 const vttCampaignName = document.getElementById('vttCampaignName');
 const vttCodeDisplay = document.getElementById('vttCodeDisplay');
@@ -1477,6 +1778,13 @@ const pendingBadgeDot = document.getElementById('pendingBadgeDot');
 const gmDockGroup = document.getElementById('gmDockGroup');
 const openGrimoireBtn = document.getElementById('openGrimoireBtn');
 const leaveTableBtn = document.getElementById('leaveTableBtn');
+
+const dockTabTokens = document.getElementById('dockTabTokens');
+const dockTabEffects = document.getElementById('dockTabEffects');
+const dockTabRuler = document.getElementById('dockTabRuler');
+const sidebarTokensView = document.getElementById('sidebarTokensView');
+const sidebarEffectsView = document.getElementById('sidebarEffectsView');
+const sidebarRulerView = document.getElementById('sidebarRulerView');
 
 const gmMapBox = document.getElementById('gmMapBox');
 const assetQuotaMini = document.getElementById('assetQuotaMini');
@@ -1491,20 +1799,36 @@ const tokenFileInput = document.getElementById('tokenFileInput');
 const addTokenBtn = document.getElementById('addTokenBtn');
 const tokensLayer = document.getElementById('tokensLayer');
 const vttBoard = document.getElementById('vttBoard');
+const gridSnapPreview = document.getElementById('gridSnapPreview');
 
-const targetModeBtn = document.getElementById('targetModeBtn');
+const effectSearchInput = document.getElementById('effectSearchInput');
+const effectsCatalogList = document.getElementById('effectsCatalogList');
+const targetingHintBanner = document.getElementById('targetingHintBanner');
+const targetingHintText = document.getElementById('targetingHintText');
+const cancelTargetingBtn = document.getElementById('cancelTargetingBtn');
+
 const targetModal = document.getElementById('targetModal');
 const closeTargetModalBtn = document.getElementById('closeTargetModalBtn');
 const targetEffectForm = document.getElementById('targetEffectForm');
 const targetTokenNameEl = document.getElementById('targetTokenName');
+const targetEffectPreview = document.getElementById('targetEffectPreview');
+const effectTypeSelect = document.getElementById('effectTypeSelect');
+const saveAttrSelect = document.getElementById('saveAttrSelect');
+const effectDcInput = document.getElementById('effectDcInput');
+const senderDisadvantageCheck = document.getElementById('senderDisadvantageCheck');
 
 const saveCheckModal = document.getElementById('saveCheckModal');
 const saveCheckTitle = document.getElementById('saveCheckTitle');
 const saveCheckDesc = document.getElementById('saveCheckDesc');
+const incomingEffectPreview = document.getElementById('incomingEffectPreview');
+const disadvantageAlertBox = document.getElementById('disadvantageAlertBox');
 const saveModInput = document.getElementById('saveModInput');
+const targetAdvantageCheck = document.getElementById('targetAdvantageCheck');
+const rollModeIndicator = document.getElementById('rollModeIndicator');
 const rollSaveBtn = document.getElementById('rollSaveBtn');
 
 const globalAlertBanner = document.getElementById('globalAlertBanner');
+const globalAlertIcon = document.getElementById('globalAlertIcon');
 const globalAlertTitle = document.getElementById('globalAlertTitle');
 const globalAlertSub = document.getElementById('globalAlertSub');
 const diceLogList = document.getElementById('diceLogList');
@@ -1516,17 +1840,50 @@ let vttTokens = [];
 let campaignMembersCache = [];
 let campaignAssetsCache = [];
 let realtimeChannel = null;
+
 let isTargeting = false;
+let selectedEffectId = 'CORTE';
 let targetedToken = null;
 let pendingSavePayload = null;
 let alertTimeout = null;
+
+// Estado da Régua Tática
+let isRulerActive = false;
+let rulerShape = 'line';
+let rulerDrawing = false;
+let rulerStart = null;
+let rulerEnd = null;
+
+function switchLeftSidebarTab(tabName) {
+  dockTabTokens.classList.toggle('dock-active', tabName === 'tokens');
+  dockTabEffects.classList.toggle('dock-active', tabName === 'effects');
+  dockTabRuler.classList.toggle('dock-active', tabName === 'ruler');
+
+  sidebarTokensView.classList.toggle('hidden', tabName !== 'tokens');
+  sidebarEffectsView.classList.toggle('hidden', tabName !== 'effects');
+  sidebarRulerView.classList.toggle('hidden', tabName !== 'ruler');
+
+  if (tabName !== 'ruler' && isRulerActive) {
+    setRulerActive(false);
+  }
+}
+
+dockTabTokens.addEventListener('click', () => switchLeftSidebarTab('tokens'));
+dockTabEffects.addEventListener('click', () => switchLeftSidebarTab('effects'));
+dockTabRuler.addEventListener('click', () => switchLeftSidebarTab('ruler'));
 
 leaveTableBtn.addEventListener('click', async () => {
   if (realtimeChannel && supabaseClient) {
     await supabaseClient.removeChannel(realtimeChannel);
     realtimeChannel = null;
   }
-  await showProfileHub(currentUser);
+  cancelTargetingMode();
+  setRulerActive(false);
+  vttWorkspace.classList.add('hidden');
+  mainHeader.classList.remove('hidden');
+  worldCanvas.classList.remove('hidden');
+  profileHub.classList.remove('hidden');
+  await loadUserCampaigns();
 });
 
 vttCodeDisplay.addEventListener('click', () => {
@@ -1534,44 +1891,46 @@ vttCodeDisplay.addEventListener('click', () => {
 });
 
 async function openVttTable(campaign) {
-  const isGM = campaign.role === 'gm';
-
-  if (supabaseClient && currentUser && userProfile.avatar_url && !userProfile.avatar_url.startsWith('blob:')) {
-    await supabaseClient
-      .from('campaign_members')
-      .update({ avatar_url: userProfile.avatar_url })
-      .eq('campaign_id', campaign.id)
-      .eq('user_id', currentUser.id);
-  }
-
   profileHub.classList.add('hidden');
   mainHeader.classList.add('hidden');
   worldCanvas.classList.add('hidden');
-  floatingD20.classList.add('hidden');
   vttWorkspace.classList.remove('hidden');
 
+  const isGM = campaign.role === 'gm';
   vttRoleTag.textContent = isGM ? 'MESTRE' : 'JOGADOR';
   vttCampaignName.textContent = campaign.name;
   vttCodeDisplay.textContent = `CÓDIGO: ${campaign.invite_code}`;
 
   gmMapBox.classList.toggle('hidden', !isGM);
   gmDockGroup.classList.toggle('hidden', !isGM);
+  document.getElementById('tabGrimoireHistoryBtn').classList.toggle('hidden', !isGM);
+  document.getElementById('gmGalleryUploadRow').classList.toggle('hidden', !isGM);
 
+  switchLeftSidebarTab('tokens');
+  renderEffectsCatalog();
+  populateEffectSelect();
   renderQuickSpawnCharacters();
-  setBoardMap(campaign.active_map_url || null);
+  resizeBoardCanvases();
 
-  await Promise.all([
-    loadTokensFromDb(),
-    loadCampaignMembers(),
-    loadCampaignAssets(),
-  ]);
+  if (campaign.map_url) {
+    setBoardMap(campaign.map_url);
+  } else {
+    vttMapImage.classList.add('hidden');
+    emptyMapPlaceholder.classList.remove('hidden');
+  }
 
-  subscribeRealtimeTable(campaign.id);
+  await loadCampaignMembers();
+  await loadCampaignAssets();
+  await loadTokensFromDb();
+
+  if (supabaseClient) {
+    subscribeRealtimeTable(campaign.id);
+  }
 }
 
 function renderQuickSpawnCharacters() {
   if (!userCharacters.length) {
-    quickSpawnCharsList.innerHTML = `<span class="tool-tip">Crie heróis no Perfil para invocá-los em 1 clique.</span>`;
+    quickSpawnCharsList.innerHTML = `<span class="tool-tip">Crie heróis no Perfil para invocá-los aqui.</span>`;
     return;
   }
 
@@ -1579,8 +1938,8 @@ function renderQuickSpawnCharacters() {
     .map(
       (ch) => `
       <div class="quick-char-row">
-        <span>${escapeHtml(ch.name)}</span>
-        <button type="button" class="pixel-btn btn-gold" style="padding: 4px 7px; font-size: 7px;" onclick="spawnPrebuiltChar('${ch.id}')">
+        <span title="${escapeHtml(ch.name)}">${escapeHtml(ch.name)}</span>
+        <button type="button" class="pixel-btn btn-gold" style="padding: 4px 7px; font-size: 7px;" onclick="spawnSavedCharacter('${ch.id}')">
           + Mapa
         </button>
       </div>
@@ -1589,142 +1948,594 @@ function renderQuickSpawnCharacters() {
     .join('');
 }
 
-window.spawnPrebuiltChar = async function (charId) {
+window.spawnSavedCharacter = async function (charId) {
   const ch = userCharacters.find((c) => c.id === charId);
-  if (!ch) return;
+  if (!ch || !selectedCampaign) return;
   await createTokenOnBoard(ch.name, ch.avatar_url || null);
 };
 
-function setBoardMap(url) {
-  if (url) {
-    vttMapImage.src = url;
-    vttMapImage.classList.remove('hidden');
-    emptyMapPlaceholder.classList.add('hidden');
+// =========================================================
+// 13. CATÁLOGO VISUAL DE EFEITOS & MIRA NO TABULEIRO
+// =========================================================
+function populateEffectSelect() {
+  effectTypeSelect.innerHTML = EFFECTS_CATALOG.map(
+    (ef) => `<option value="${ef.id}">${ef.icon} ${ef.name}</option>`
+  ).join('');
+}
+
+function renderEffectsCatalog(filterTerm = '') {
+  const q = filterTerm.trim().toLowerCase();
+  const list = EFFECTS_CATALOG.filter(
+    (ef) =>
+      ef.name.toLowerCase().includes(q) ||
+      ef.desc.toLowerCase().includes(q) ||
+      ef.category.toLowerCase().includes(q)
+  );
+
+  effectsCatalogList.innerHTML = list
+    .map(
+      (ef) => `
+      <div class="effect-card ${selectedEffectId === ef.id ? 'selected-effect' : ''}">
+        <div class="effect-card-top">
+          <div class="effect-art-box">${ef.svg}</div>
+          <div>
+            <strong class="effect-card-title">${ef.icon} ${escapeHtml(ef.name)}</strong>
+            <span class="effect-card-tag">${escapeHtml(ef.category)}</span>
+          </div>
+        </div>
+        <p class="effect-card-desc">${escapeHtml(ef.desc)}</p>
+        <button type="button" class="pixel-btn btn-crimson full-width" style="padding: 7px 8px; font-size: 8px;" onclick="startEffectTargeting('${ef.id}')">
+          🎯 Aplicar no Alvo
+        </button>
+      </div>
+    `
+    )
+    .join('');
+}
+
+effectSearchInput.addEventListener('input', () => {
+  renderEffectsCatalog(effectSearchInput.value);
+});
+
+window.startEffectTargeting = function (effectId) {
+  if (isRulerActive) setRulerActive(false);
+  selectedEffectId = effectId;
+  isTargeting = true;
+  const ef = getEffectById(effectId);
+
+  renderEffectsCatalog(effectSearchInput.value);
+  vttBoard.classList.add('targeting-cursor');
+  targetingHintText.textContent = `🎯 Efeito [${ef.name}]: clique sobre o token alvo no tabuleiro!`;
+  targetingHintBanner.classList.remove('hidden');
+};
+
+function cancelTargetingMode() {
+  isTargeting = false;
+  vttBoard.classList.remove('targeting-cursor');
+  targetingHintBanner.classList.add('hidden');
+}
+
+cancelTargetingBtn.addEventListener('click', cancelTargetingMode);
+closeTargetModalBtn.addEventListener('click', () => targetModal.classList.add('hidden'));
+
+function updateTargetModalPreview(effectId) {
+  const ef = getEffectById(effectId);
+  targetEffectPreview.innerHTML = `
+    <div class="effect-art-box">${ef.svg}</div>
+    <div>
+      <strong>${ef.icon} ${escapeHtml(ef.name)}</strong>
+      <p>${escapeHtml(ef.desc)}</p>
+    </div>
+  `;
+  saveAttrSelect.value = ef.defaultAttr || 'Constituição';
+}
+
+effectTypeSelect.addEventListener('change', () => {
+  selectedEffectId = effectTypeSelect.value;
+  updateTargetModalPreview(selectedEffectId);
+});
+
+function openTargetModalForToken(token) {
+  targetedToken = token;
+  cancelTargetingMode();
+
+  targetTokenNameEl.textContent = token.name;
+  effectTypeSelect.value = selectedEffectId;
+  senderDisadvantageCheck.checked = false;
+  updateTargetModalPreview(selectedEffectId);
+
+  targetModal.classList.remove('hidden');
+}
+
+targetEffectForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!targetedToken || !selectedCampaign) return;
+
+  const effectId = effectTypeSelect.value;
+  const ef = getEffectById(effectId);
+  const saveAttr = saveAttrSelect.value;
+  const dc = Math.max(1, Math.min(35, parseInt(effectDcInput.value, 10) || 13));
+  const hasDisadvantage = senderDisadvantageCheck.checked;
+
+  const senderName = selectedCampaign.myCharName || userProfile.display_name || 'Aventureiro';
+
+  const payload = {
+    type: 'save_request',
+    targetTokenId: targetedToken.id,
+    targetTokenName: targetedToken.name,
+    targetOwnerId: targetedToken.owner_id || null,
+    senderUserId: currentUser.id,
+    senderName,
+    effectId: ef.id,
+    effectName: ef.name,
+    saveAttr,
+    dc,
+    disadvantage: hasDisadvantage,
+  };
+
+  targetModal.classList.add('hidden');
+  appendLog(
+    `🎯 ${senderName} lançou [${ef.name}] em ${targetedToken.name} (CD ${dc} ${saveAttr}${hasDisadvantage ? ' • COM DESVANTAGEM' : ''}).`,
+    true
+  );
+
+  await broadcastTableEvent(payload);
+
+  // Se o token alvo pertence ao próprio usuário local ou não tem dono específico no modo offline, abre direto
+  if (!supabaseClient || !targetedToken.owner_id || targetedToken.owner_id === currentUser.id) {
+    openIncomingSaveModal(payload);
+  }
+});
+
+function openIncomingSaveModal(payload) {
+  pendingSavePayload = payload;
+  const ef = getEffectById(payload.effectId);
+
+  saveCheckTitle.textContent = `CD ${payload.dc} — ${payload.saveAttr.toUpperCase()}`;
+  incomingEffectPreview.innerHTML = `
+    <div class="effect-art-box">${ef.svg}</div>
+    <div>
+      <strong>${ef.icon} ${escapeHtml(ef.name)}</strong>
+      <p>${escapeHtml(ef.desc)}</p>
+    </div>
+  `;
+
+  saveCheckDesc.innerHTML = `<strong>${escapeHtml(payload.senderName)}</strong> atingiu <strong>${escapeHtml(payload.targetTokenName)}</strong> com <strong>${escapeHtml(ef.name)}</strong>! Faça o teste obrigatório de <strong>${escapeHtml(payload.saveAttr)}</strong> contra <strong>CD ${payload.dc}</strong>.`;
+
+  disadvantageAlertBox.classList.toggle('hidden', !payload.disadvantage);
+  saveModInput.value = 0;
+  targetAdvantageCheck.checked = false;
+  updateSaveRollModeLabel();
+
+  saveCheckModal.classList.remove('hidden');
+}
+
+function updateSaveRollModeLabel() {
+  if (!pendingSavePayload) return;
+  const hasDisadv = Boolean(pendingSavePayload.disadvantage);
+  const hasAdv = Boolean(targetAdvantageCheck.checked);
+
+  if (hasDisadv && hasAdv) {
+    rollModeIndicator.innerHTML = `Modo de rolagem: <strong>Normal (1d20 — Vantagem anula Desvantagem)</strong>`;
+  } else if (hasDisadv) {
+    rollModeIndicator.innerHTML = `Modo de rolagem: <strong>DESVANTAGEM (gira 2d20 e pega o MENOR)</strong>`;
+  } else if (hasAdv) {
+    rollModeIndicator.innerHTML = `Modo de rolagem: <strong>VANTAGEM (gira 2d20 e pega o MAIOR)</strong>`;
   } else {
-    vttMapImage.classList.add('hidden');
-    emptyMapPlaceholder.classList.remove('hidden');
+    rollModeIndicator.innerHTML = `Modo de rolagem: <strong>Normal (1d20)</strong>`;
   }
 }
 
-async function uploadGenericFile(file, prefixPath) {
-  if (!file) return null;
-  if (!supabaseClient) return URL.createObjectURL(file);
+targetAdvantageCheck.addEventListener('change', updateSaveRollModeLabel);
 
-  const ext = file.name.split('.').pop() || 'png';
-  const filePath = `${prefixPath}/${Date.now()}_${Math.random().toString(36).slice(2, 6)}.${ext}`;
+rollSaveBtn.addEventListener('click', async () => {
+  if (!pendingSavePayload) return;
 
-  const { error } = await supabaseClient.storage
-    .from('rpg-assets')
-    .upload(filePath, file, { upsert: false });
+  const mod = parseInt(saveModInput.value, 10) || 0;
+  const hasDisadv = Boolean(pendingSavePayload.disadvantage);
+  const hasAdv = Boolean(targetAdvantageCheck.checked);
 
-  if (error) {
-    alert(`Erro ao enviar imagem para a nuvem: ${error.message}`);
-    return null;
+  const d1 = Math.floor(Math.random() * 20) + 1;
+  const d2 = Math.floor(Math.random() * 20) + 1;
+
+  let chosenDie = d1;
+  let rollDetail = `1d20(${d1})`;
+
+  if (hasDisadv && !hasAdv) {
+    chosenDie = Math.min(d1, d2);
+    rollDetail = `2d20 Desvantagem [${d1}, ${d2}] → ${chosenDie}`;
+  } else if (hasAdv && !hasDisadv) {
+    chosenDie = Math.max(d1, d2);
+    rollDetail = `2d20 Vantagem [${d1}, ${d2}] → ${chosenDie}`;
   }
 
-  const { data } = supabaseClient.storage.from('rpg-assets').getPublicUrl(filePath);
-  return data.publicUrl;
+  const total = chosenDie + mod;
+  const passed = total >= pendingSavePayload.dc;
+  const ef = getEffectById(pendingSavePayload.effectId);
+
+  saveCheckModal.classList.add('hidden');
+
+  const modStr = mod >= 0 ? `+${mod}` : `${mod}`;
+  const resultText = `${pendingSavePayload.targetTokenName} rolou ${rollDetail} ${modStr} = ${total} vs CD ${pendingSavePayload.dc} (${passed ? 'RESISTIU!' : `FALHOU! Sofreu ${ef.name}`})`;
+
+  appendLog(`🎲 ${resultText}`, !passed);
+
+  // Dispara animação visual no tabuleiro
+  const targetTok = vttTokens.find((t) => t.id === pendingSavePayload.targetTokenId);
+  if (targetTok) {
+    triggerTokenVfx(targetTok, ef.id);
+    if (!passed) {
+      await applyConditionToToken(targetTok, ef.name);
+    }
+  }
+
+  await broadcastTableEvent({
+    type: 'save_result',
+    tokenId: pendingSavePayload.targetTokenId,
+    tokenName: pendingSavePayload.targetTokenName,
+    effectId: ef.id,
+    effectName: ef.name,
+    passed,
+    summary: resultText,
+  });
+
+  pendingSavePayload = null;
+});
+
+async function applyConditionToToken(token, conditionName) {
+  const current = Array.isArray(token.conditions) ? [...token.conditions] : [];
+
+  if (conditionName === 'Exaustão') {
+    const idx = current.findIndex((c) => c.startsWith('Exaustão'));
+    if (idx !== -1) {
+      const prevLevel = parseInt(current[idx].replace(/\D/g, ''), 10) || 1;
+      const nextLevel = Math.min(6, prevLevel + 1);
+      current[idx] = `Exaustão ${nextLevel}`;
+    } else {
+      current.push('Exaustão 1');
+    }
+  } else if (!current.includes(conditionName)) {
+    current.push(conditionName);
+  }
+
+  token.conditions = current;
+  renderTokens();
+
+  if (supabaseClient) {
+    await supabaseClient
+      .from('campaign_tokens')
+      .update({ conditions: current })
+      .eq('id', token.id);
+  }
 }
 
-async function uploadCampaignAsset(file, assetType = 'map') {
-  if (!file) return null;
+function showGlobalAlert(icon, title, subtitle) {
+  globalAlertIcon.textContent = icon;
+  globalAlertTitle.textContent = title;
+  globalAlertSub.textContent = subtitle;
+  globalAlertBanner.classList.remove('hidden');
 
-  if (campaignAssetsCache.length >= MAX_CAMPAIGN_IMAGES) {
-    alert(`Limite de ${MAX_CAMPAIGN_IMAGES} imagens por campanha atingido! Apague alguma imagem no menu Mesa para liberar espaço.`);
-    return null;
+  clearTimeout(alertTimeout);
+  alertTimeout = setTimeout(() => {
+    globalAlertBanner.classList.add('hidden');
+  }, 5000);
+}
+
+// =========================================================
+// 14. EFEITOS VISUAIS NO CANVAS DO TABULEIRO (VFX)
+// =========================================================
+const vfxCanvas = document.getElementById('vfxCanvas');
+const vfxCtx = vfxCanvas.getContext('2d');
+const activeVfx = [];
+
+function resizeBoardCanvases() {
+  const w = vttBoard.clientWidth || 800;
+  const h = vttBoard.clientHeight || 560;
+  vfxCanvas.width = w;
+  vfxCanvas.height = h;
+  rulerCanvas.width = w;
+  rulerCanvas.height = h;
+  drawRulerOverlay();
+}
+
+window.addEventListener('resize', () => {
+  if (!vttWorkspace.classList.contains('hidden')) {
+    resizeBoardCanvases();
   }
+});
 
-  if (!supabaseClient) {
-    const localUrl = URL.createObjectURL(file);
-    campaignAssetsCache.unshift({
-      id: crypto.randomUUID(),
-      file_name: file.name,
-      public_url: localUrl,
-      asset_type: assetType,
+function triggerTokenVfx(token, effectId) {
+  const sizePx = (token.grid_units || 1) * GRID_SIZE;
+  const cx = token.x + sizePx / 2;
+  const cy = token.y + sizePx / 2;
+  const ef = getEffectById(effectId);
+
+  activeVfx.push({
+    cx,
+    cy,
+    sizePx,
+    effectId,
+    color: ef.color,
+    frame: 0,
+    maxFrames: 36,
+  });
+}
+
+function renderVfxLoop() {
+  if (vfxCanvas.width > 0 && vfxCanvas.height > 0) {
+    vfxCtx.clearRect(0, 0, vfxCanvas.width, vfxCanvas.height);
+
+    for (let i = activeVfx.length - 1; i >= 0; i--) {
+      const fx = activeVfx[i];
+      fx.frame++;
+      const t = fx.frame / fx.maxFrames;
+      const alpha = 1 - t;
+
+      vfxCtx.save();
+      vfxCtx.globalAlpha = alpha;
+
+      if (fx.effectId === 'CORTE') {
+        vfxCtx.strokeStyle = '#ffffff';
+        vfxCtx.lineWidth = 4;
+        vfxCtx.beginPath();
+        vfxCtx.moveTo(fx.cx - fx.sizePx * 0.6, fx.cy - fx.sizePx * 0.6);
+        vfxCtx.lineTo(fx.cx + fx.sizePx * 0.6, fx.cy + fx.sizePx * 0.6);
+        vfxCtx.stroke();
+
+        vfxCtx.strokeStyle = '#e63946';
+        vfxCtx.lineWidth = 3;
+        vfxCtx.beginPath();
+        vfxCtx.moveTo(fx.cx + fx.sizePx * 0.5, fx.cy - fx.sizePx * 0.5);
+        vfxCtx.lineTo(fx.cx - fx.sizePx * 0.5, fx.cy + fx.sizePx * 0.5);
+        vfxCtx.stroke();
+      } else if (fx.effectId === 'FLECHA') {
+        const offset = (1 - t) * 70;
+        vfxCtx.strokeStyle = '#f4b41a';
+        vfxCtx.lineWidth = 3;
+        vfxCtx.beginPath();
+        vfxCtx.moveTo(fx.cx - offset - 22, fx.cy - offset - 22);
+        vfxCtx.lineTo(fx.cx - offset, fx.cy - offset);
+        vfxCtx.stroke();
+
+        vfxCtx.fillStyle = '#ffffff';
+        vfxCtx.fillRect(fx.cx - offset - 2, fx.cy - offset - 2, 5, 5);
+      } else {
+        vfxCtx.strokeStyle = fx.color;
+        vfxCtx.lineWidth = 3;
+        const radius = fx.sizePx * 0.4 + t * 24;
+        vfxCtx.beginPath();
+        vfxCtx.arc(fx.cx, fx.cy, radius, 0, Math.PI * 2);
+        vfxCtx.stroke();
+      }
+
+      vfxCtx.restore();
+
+      if (fx.frame >= fx.maxFrames) {
+        activeVfx.splice(i, 1);
+      }
+    }
+  }
+  requestAnimationFrame(renderVfxLoop);
+}
+renderVfxLoop();
+
+// =========================================================
+// 15. RÉGUA TÁTICA (LINHA, CÍRCULO E CUBO)
+// =========================================================
+const toggleRulerBtn = document.getElementById('toggleRulerBtn');
+const rulerShapeBtns = document.querySelectorAll('.ruler-shape-btn');
+const rulerDistanceText = document.getElementById('rulerDistanceText');
+const rulerSubText = document.getElementById('rulerSubText');
+const shareRulerCheck = document.getElementById('shareRulerCheck');
+const clearRulerBtn = document.getElementById('clearRulerBtn');
+const rulerCanvas = document.getElementById('rulerCanvas');
+const rCtx = rulerCanvas.getContext('2d');
+
+function setRulerActive(active) {
+  isRulerActive = active;
+  if (active) cancelTargetingMode();
+  vttBoard.classList.toggle('ruler-cursor', active);
+  toggleRulerBtn.textContent = active ? '🟢 Régua Ativa (Arraste no Mapa)' : '📏 Ativar Régua';
+  toggleRulerBtn.classList.toggle('btn-crimson', active);
+  toggleRulerBtn.classList.toggle('btn-gold', !active);
+}
+
+toggleRulerBtn.addEventListener('click', () => {
+  setRulerActive(!isRulerActive);
+});
+
+rulerShapeBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    rulerShapeBtns.forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    rulerShape = btn.dataset.rulershape;
+    drawRulerOverlay();
+  });
+});
+
+clearRulerBtn.addEventListener('click', async () => {
+  rulerStart = null;
+  rulerEnd = null;
+  rulerDistanceText.textContent = '0,0 m (0 quad.)';
+  rulerSubText.textContent = 'Selecione o formato e arraste sobre o tabuleiro.';
+  drawRulerOverlay();
+  if (shareRulerCheck.checked) {
+    await broadcastTableEvent({ type: 'ruler_clear' });
+  }
+});
+
+function snapPointToGridCenter(px, py) {
+  const gx = Math.floor(px / GRID_SIZE) * GRID_SIZE + GRID_SIZE / 2;
+  const gy = Math.floor(py / GRID_SIZE) * GRID_SIZE + GRID_SIZE / 2;
+  return { x: gx, y: gy };
+}
+
+vttBoard.addEventListener('mousedown', (e) => {
+  if (!isRulerActive) return;
+  if (e.target.closest('.map-token')) return;
+
+  const rect = vttBoard.getBoundingClientRect();
+  const pt = snapPointToGridCenter(e.clientX - rect.left, e.clientY - rect.top);
+  rulerDrawing = true;
+  rulerStart = pt;
+  rulerEnd = pt;
+  drawRulerOverlay();
+});
+
+window.addEventListener('mousemove', (e) => {
+  if (!rulerDrawing || !isRulerActive) return;
+  const rect = vttBoard.getBoundingClientRect();
+  const rawX = Math.max(0, Math.min(rect.width - 1, e.clientX - rect.left));
+  const rawY = Math.max(0, Math.min(rect.height - 1, e.clientY - rect.top));
+  rulerEnd = snapPointToGridCenter(rawX, rawY);
+  drawRulerOverlay();
+});
+
+window.addEventListener('mouseup', async () => {
+  if (!rulerDrawing) return;
+  rulerDrawing = false;
+  if (rulerStart && rulerEnd && shareRulerCheck.checked) {
+    await broadcastTableEvent({
+      type: 'ruler_sync',
+      shape: rulerShape,
+      start: rulerStart,
+      end: rulerEnd,
+      author: selectedCampaign?.myCharName || userProfile.display_name || 'Jogador',
     });
-    updateAssetsQuotaUI();
-    return localUrl;
+  }
+});
+
+function drawRulerOverlay(remoteData = null) {
+  if (!rulerCanvas.width) return;
+  rCtx.clearRect(0, 0, rulerCanvas.width, rulerCanvas.height);
+
+  const shape = remoteData ? remoteData.shape : rulerShape;
+  const start = remoteData ? remoteData.start : rulerStart;
+  const end = remoteData ? remoteData.end : rulerEnd;
+
+  if (!start || !end) return;
+
+  const dxSquares = Math.abs(Math.round((end.x - start.x) / GRID_SIZE));
+  const dySquares = Math.abs(Math.round((end.y - start.y) / GRID_SIZE));
+  const squares = Math.max(dxSquares, dySquares);
+  const meters = (squares * 1.5).toFixed(1).replace('.', ',');
+
+  if (!remoteData) {
+    const labelMap = {
+      line: `Distância em linha: ${meters} m (${squares} quad.)`,
+      circle: `Raio da área circular: ${meters} m (${squares} quad.)`,
+      cube: `Lado do cubo: ${meters} m (${squares} × ${squares} quad.)`,
+    };
+    rulerDistanceText.textContent = `${meters} m (${squares} quad.)`;
+    rulerSubText.textContent = labelMap[shape] || '';
   }
 
-  const ext = file.name.split('.').pop() || 'png';
-  const filePath = `${selectedCampaign.id}/${assetType}_${Date.now()}.${ext}`;
+  rCtx.save();
+  rCtx.strokeStyle = remoteData ? '#4cc9f0' : '#f4b41a';
+  rCtx.fillStyle = remoteData ? 'rgba(76, 201, 240, 0.18)' : 'rgba(244, 180, 26, 0.2)';
+  rCtx.lineWidth = 3;
 
-  const { error } = await supabaseClient.storage
-    .from('rpg-assets')
-    .upload(filePath, file, { upsert: false });
+  if (shape === 'line') {
+    rCtx.beginPath();
+    rCtx.moveTo(start.x, start.y);
+    rCtx.lineTo(end.x, end.y);
+    rCtx.stroke();
 
-  if (error) {
-    alert(`Erro ao enviar imagem: ${error.message}`);
-    return null;
+    rCtx.fillStyle = '#ffe680';
+    rCtx.fillRect(start.x - 4, start.y - 4, 8, 8);
+    rCtx.fillRect(end.x - 4, end.y - 4, 8, 8);
+  } else if (shape === 'circle') {
+    const radiusPx = Math.hypot(end.x - start.x, end.y - start.y);
+    rCtx.beginPath();
+    rCtx.arc(start.x, start.y, Math.max(GRID_SIZE / 2, radiusPx), 0, Math.PI * 2);
+    rCtx.fill();
+    rCtx.stroke();
+  } else if (shape === 'cube') {
+    const sidePx = Math.max(GRID_SIZE, (squares + 1) * GRID_SIZE);
+    const minX = Math.min(start.x, end.x) - GRID_SIZE / 2;
+    const minY = Math.min(start.y, end.y) - GRID_SIZE / 2;
+    rCtx.fillRect(minX, minY, sidePx, sidePx);
+    rCtx.strokeRect(minX, minY, sidePx, sidePx);
   }
 
-  const { data } = supabaseClient.storage.from('rpg-assets').getPublicUrl(filePath);
-  const publicUrl = data.publicUrl;
+  // Etiqueta flutuante com a medida
+  const tagText = remoteData ? `${remoteData.author}: ${meters}m` : `${meters} m (${squares}q)`;
+  rCtx.font = 'bold 12px monospace';
+  const tw = rCtx.measureText(tagText).width + 12;
+  const tx = Math.min(rulerCanvas.width - tw - 6, Math.max(6, end.x + 8));
+  const ty = Math.max(22, end.y - 10);
 
-  await supabaseClient.from('campaign_assets').insert([
-    {
-      campaign_id: selectedCampaign.id,
-      uploaded_by: currentUser.id,
-      asset_type: assetType,
-      file_name: file.name,
-      file_path: filePath,
-      public_url: publicUrl,
-    },
-  ]);
+  rCtx.fillStyle = 'rgba(9, 6, 13, 0.92)';
+  rCtx.fillRect(tx, ty - 15, tw, 20);
+  rCtx.strokeStyle = '#f4b41a';
+  rCtx.lineWidth = 1.5;
+  rCtx.strokeRect(tx, ty - 15, tw, 20);
+  rCtx.fillStyle = '#ffe680';
+  rCtx.fillText(tagText, tx + 6, ty - 1);
 
-  await loadCampaignAssets();
-  return publicUrl;
+  rCtx.restore();
 }
 
-uploadMapBtn.addEventListener('click', async () => {
-  const file = mapFileInput.files[0];
-  if (!file) {
-    alert('Selecione uma imagem de mapa primeiro.');
+// =========================================================
+// 16. TOKENS NO TABULEIRO (SEM NOME, SNAP NA GRADE, TAMANHO & EXCLUIR)
+// =========================================================
+function snapCoordinateToGrid(rawPx, gridUnits, maxBoardPx) {
+  const tokenPx = gridUnits * GRID_SIZE;
+  const maxAllowed = Math.max(0, Math.floor((maxBoardPx - tokenPx) / GRID_SIZE) * GRID_SIZE);
+  const snapped = Math.round(rawPx / GRID_SIZE) * GRID_SIZE;
+  return Math.max(0, Math.min(maxAllowed, snapped));
+}
+
+async function loadTokensFromDb() {
+  if (!supabaseClient || !selectedCampaign) {
+    renderTokens();
     return;
   }
-  uploadMapBtn.disabled = true;
-  uploadMapBtn.textContent = 'Enviando...';
 
-  const mapUrl = await uploadCampaignAsset(file, 'map');
-  if (mapUrl) {
-    setBoardMap(mapUrl);
-    if (supabaseClient) {
-      await supabaseClient
-        .from('campaigns')
-        .update({ active_map_url: mapUrl })
-        .eq('id', selectedCampaign.id);
-    }
-    appendTableLog('🗺 O Mestre projetou um novo mapa na mesa!');
-  }
+  const { data } = await supabaseClient
+    .from('campaign_tokens')
+    .select('*')
+    .eq('campaign_id', selectedCampaign.id)
+    .order('created_at', { ascending: true });
 
-  uploadMapBtn.disabled = false;
-  uploadMapBtn.textContent = 'Projetar Mapa';
-  mapFileInput.value = '';
-});
+  vttTokens = (data || []).map((t) => ({
+    ...t,
+    grid_units: Math.max(1, Math.min(4, parseInt(t.size, 10) || 1)),
+    x: snapCoordinateToGrid(t.x || 0, Math.max(1, Math.min(4, parseInt(t.size, 10) || 1)), vttBoard.clientWidth || 800),
+    y: snapCoordinateToGrid(t.y || 0, Math.max(1, Math.min(4, parseInt(t.size, 10) || 1)), vttBoard.clientHeight || 560),
+  }));
+  renderTokens();
+}
 
 addTokenBtn.addEventListener('click', async () => {
-  const name = tokenNameInput.value.trim() || selectedCampaign.myCharName || 'Herói';
+  const name = tokenNameInput.value.trim() || 'Aventureiro';
   const file = tokenFileInput.files[0];
-  addTokenBtn.disabled = true;
+  let imageUrl = null;
 
-  const image_url = file ? await uploadCampaignAsset(file, 'token') : null;
-  await createTokenOnBoard(name, image_url);
+  if (file) {
+    imageUrl = await uploadCampaignAssetFile(file, 'token');
+  }
 
+  await createTokenOnBoard(name, imageUrl);
   tokenNameInput.value = '';
   tokenFileInput.value = '';
-  addTokenBtn.disabled = false;
 });
 
-async function createTokenOnBoard(name, image_url) {
+async function createTokenOnBoard(name, imageUrl) {
+  if (!selectedCampaign) return;
+
+  const startX = snapCoordinateToGrid(GRID_SIZE * 2, 1, vttBoard.clientWidth || 800);
+  const startY = snapCoordinateToGrid(GRID_SIZE * 2, 1, vttBoard.clientHeight || 560);
+
   const newToken = {
     campaign_id: selectedCampaign.id,
-    owner_id: currentUser.id,
     name,
-    image_url,
-    token_type: selectedCampaign.role === 'gm' ? 'npc' : 'player',
-    x: 24 + Math.floor(Math.random() * 48),
-    y: 24 + Math.floor(Math.random() * 48),
+    image_url: imageUrl,
+    x: startX,
+    y: startY,
+    grid_units: 1,
     conditions: [],
+    owner_id: currentUser.id,
   };
 
   if (!supabaseClient) {
@@ -1733,281 +2544,300 @@ async function createTokenOnBoard(name, image_url) {
     return;
   }
 
-  const { data, error } = await supabaseClient
+  // Tenta inserir com coluna size e owner_id; se o schema não tiver alguma delas, faz fallback limpo
+  let { data, error } = await supabaseClient
     .from('campaign_tokens')
-    .insert([newToken])
+    .insert([{ ...newToken, size: 1 }])
     .select()
     .single();
 
   if (error) {
-    alert(`Erro ao criar token: ${error.message}`);
-  } else if (data && !vttTokens.some((t) => t.id === data.id)) {
-    vttTokens.push(data);
-    renderTokens();
+    const fallbackInsert = await supabaseClient
+      .from('campaign_tokens')
+      .insert([
+        {
+          campaign_id: selectedCampaign.id,
+          name,
+          image_url: imageUrl,
+          x: startX,
+          y: startY,
+          conditions: [],
+        },
+      ])
+      .select()
+      .single();
+    data = fallbackInsert.data;
+    error = fallbackInsert.error;
   }
-}
 
-async function loadTokensFromDb() {
-  if (!supabaseClient) {
-    renderTokens();
+  if (error) {
+    alert(`Erro ao adicionar token: ${error.message}`);
     return;
   }
-  const { data } = await supabaseClient
-    .from('campaign_tokens')
-    .select('*')
-    .eq('campaign_id', selectedCampaign.id)
-    .order('created_at', { ascending: true });
 
-  vttTokens = data || [];
-  renderTokens();
+  if (data) {
+    vttTokens.push({
+      ...data,
+      grid_units: Math.max(1, Math.min(4, parseInt(data.size, 10) || 1)),
+      owner_id: data.owner_id || currentUser.id,
+    });
+    renderTokens();
+  }
 }
 
 function renderTokens() {
-  const isGM = selectedCampaign?.role === 'gm';
   tokensLayer.innerHTML = '';
+  const isGM = selectedCampaign?.role === 'gm';
 
   vttTokens.forEach((token) => {
+    const units = Math.max(1, Math.min(4, token.grid_units || 1));
+    const sizePx = units * GRID_SIZE;
+    const conditions = Array.isArray(token.conditions) ? token.conditions : [];
+    const canManageToken = isGM || !token.owner_id || token.owner_id === currentUser.id;
+
     const el = document.createElement('div');
     el.className = 'map-token';
-    if (token.conditions && token.conditions.length > 0) el.classList.add('has-condition');
-    el.style.left = `${token.x}%`;
-    el.style.top = `${token.y}%`;
+    if (conditions.length > 0) el.classList.add('has-condition');
+    if (conditions.includes('Invisível')) el.classList.add('cond-invisivel');
+    if (conditions.includes('Petrificado')) el.classList.add('cond-petrificado');
+    if (conditions.includes('Caído') || conditions.includes('Inconsciente')) el.classList.add('cond-caido');
 
-    const condHtml = (token.conditions || [])
-      .map((c) => `<span class="condition-pill">${escapeHtml(c)}</span>`)
-      .join('');
+    el.style.left = `${token.x}px`;
+    el.style.top = `${token.y}px`;
+    el.style.width = `${sizePx}px`;
+    el.style.height = `${sizePx}px`;
+    el.title = `${token.name} (${units}×${units} quad.)`;
 
-    el.innerHTML = `
-      ${isGM ? `<button type="button" class="token-del-btn" title="Remover token">X</button>` : ''}
-      <div class="token-avatar">
-        ${token.image_url ? `<img src="${escapeHtml(token.image_url)}" alt="${escapeHtml(token.name)}" />` : escapeHtml(token.name.slice(0, 2).toUpperCase())}
-      </div>
-      <div class="token-nameplate">${escapeHtml(token.name)}</div>
-      <div class="token-conditions">${condHtml}</div>
-    `;
-
-    if (isGM) {
-      el.querySelector('.token-del-btn').addEventListener('click', async (e) => {
-        e.stopPropagation();
-        vttTokens = vttTokens.filter((t) => t.id !== token.id);
-        renderTokens();
-        if (supabaseClient) {
-          await supabaseClient.from('campaign_tokens').delete().eq('id', token.id);
-        }
-      });
+    // Apenas o token visual (sem nome no mapa)
+    const avatar = document.createElement('div');
+    avatar.className = 'token-avatar';
+    if (token.image_url && !token.image_url.startsWith('blob:')) {
+      const img = document.createElement('img');
+      img.src = token.image_url;
+      img.alt = token.name;
+      avatar.appendChild(img);
+    } else {
+      avatar.textContent = token.name.slice(0, 2).toUpperCase();
     }
+    el.appendChild(avatar);
 
-    el.addEventListener('click', (e) => {
-      if (!isTargeting) return;
+    // Controles de tamanho (- / +) para adequar aos quadrados
+    const sizeControls = document.createElement('div');
+    sizeControls.className = 'token-size-controls';
+
+    const shrinkBtn = document.createElement('button');
+    shrinkBtn.type = 'button';
+    shrinkBtn.className = 'token-size-btn';
+    shrinkBtn.textContent = '-';
+    shrinkBtn.title = 'Diminuir token (mín. 1×1)';
+    shrinkBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      toggleTargetingMode(false);
-      targetedToken = token;
-      targetTokenNameEl.textContent = token.name;
-      targetModal.classList.remove('hidden');
+      resizeTokenGridUnits(token, -1);
     });
 
-    setupTokenDrag(el, token);
+    const growBtn = document.createElement('button');
+    growBtn.type = 'button';
+    growBtn.className = 'token-size-btn';
+    growBtn.textContent = '+';
+    growBtn.title = 'Aumentar token (máx. 4×4)';
+    growBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      resizeTokenGridUnits(token, +1);
+    });
+
+    sizeControls.appendChild(shrinkBtn);
+    sizeControls.appendChild(growBtn);
+    el.appendChild(sizeControls);
+
+    // Botão para apagar o próprio token (ou qualquer token se for Mestre)
+    if (canManageToken) {
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'token-del-btn';
+      delBtn.textContent = 'X';
+      delBtn.title = 'Remover token do mapa';
+      delBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        deleteToken(token.id);
+      });
+      el.appendChild(delBtn);
+    }
+
+    // Condições ativas abaixo do token
+    if (conditions.length > 0) {
+      const condBox = document.createElement('div');
+      condBox.className = 'token-conditions';
+      conditions.forEach((cond) => {
+        const pill = document.createElement('span');
+        pill.className = 'condition-pill';
+        pill.textContent = cond;
+        pill.title = canManageToken ? 'Clique para remover esta condição' : cond;
+        if (canManageToken) {
+          pill.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            token.conditions = token.conditions.filter((c) => c !== cond);
+            renderTokens();
+            if (supabaseClient) {
+              await supabaseClient
+                .from('campaign_tokens')
+                .update({ conditions: token.conditions })
+                .eq('id', token.id);
+            }
+          });
+        }
+        condBox.appendChild(pill);
+      });
+      el.appendChild(condBox);
+    }
+
+    // Clique para selecionar alvo de efeito
+    el.addEventListener('click', (e) => {
+      if (isTargeting) {
+        e.stopPropagation();
+        openTargetModalForToken(token);
+      }
+    });
+
+    // Arrastar com travamento obrigatório nos quadrados da grade
+    enableGridSnappedDrag(el, token);
     tokensLayer.appendChild(el);
   });
 }
 
-function setupTokenDrag(el, token) {
+async function resizeTokenGridUnits(token, delta) {
+  const currentUnits = Math.max(1, Math.min(4, token.grid_units || 1));
+  const nextUnits = Math.max(1, Math.min(4, currentUnits + delta));
+  if (nextUnits === currentUnits) return;
+
+  token.grid_units = nextUnits;
+  token.x = snapCoordinateToGrid(token.x, nextUnits, vttBoard.clientWidth || 800);
+  token.y = snapCoordinateToGrid(token.y, nextUnits, vttBoard.clientHeight || 560);
+  renderTokens();
+
+  if (supabaseClient) {
+    await supabaseClient
+      .from('campaign_tokens')
+      .update({ x: token.x, y: token.y, size: nextUnits })
+      .eq('id', token.id);
+  }
+}
+
+function enableGridSnappedDrag(el, token) {
   let dragging = false;
+  let moved = false;
+  let offsetX = 0;
+  let offsetY = 0;
 
-  el.addEventListener('pointerdown', (e) => {
-    if (isTargeting || e.target.classList.contains('token-del-btn')) return;
+  el.addEventListener('mousedown', (e) => {
+    if (e.target.closest('button') || e.target.closest('.condition-pill')) return;
+    if (isTargeting || isRulerActive) return;
+
     dragging = true;
-    el.setPointerCapture(e.pointerId);
+    moved = false;
+    el.classList.add('dragging-now');
+
+    const rect = el.getBoundingClientRect();
+    offsetX = e.clientX - rect.left;
+    offsetY = e.clientY - rect.top;
+
+    const units = Math.max(1, Math.min(4, token.grid_units || 1));
+    gridSnapPreview.style.width = `${units * GRID_SIZE}px`;
+    gridSnapPreview.style.height = `${units * GRID_SIZE}px`;
+    gridSnapPreview.style.left = `${token.x}px`;
+    gridSnapPreview.style.top = `${token.y}px`;
+    gridSnapPreview.classList.remove('hidden');
   });
 
-  el.addEventListener('pointermove', (e) => {
+  window.addEventListener('mousemove', (e) => {
     if (!dragging) return;
-    const rect = vttBoard.getBoundingClientRect();
-    const pctX = Math.min(97, Math.max(3, ((e.clientX - rect.left) / rect.width) * 100));
-    const pctY = Math.min(96, Math.max(4, ((e.clientY - rect.top) / rect.height) * 100));
-    token.x = Number(pctX.toFixed(2));
-    token.y = Number(pctY.toFixed(2));
-    el.style.left = `${token.x}%`;
-    el.style.top = `${token.y}%`;
+    moved = true;
+    const boardRect = vttBoard.getBoundingClientRect();
+    const units = Math.max(1, Math.min(4, token.grid_units || 1));
+    const sizePx = units * GRID_SIZE;
+
+    const rawX = Math.max(0, Math.min(boardRect.width - sizePx, e.clientX - boardRect.left - offsetX));
+    const rawY = Math.max(0, Math.min(boardRect.height - sizePx, e.clientY - boardRect.top - offsetY));
+
+    el.style.left = `${rawX}px`;
+    el.style.top = `${rawY}px`;
+
+    // Pré-visualiza o quadrado exato onde o token será travado
+    const snapX = snapCoordinateToGrid(rawX, units, boardRect.width);
+    const snapY = snapCoordinateToGrid(rawY, units, boardRect.height);
+    gridSnapPreview.style.left = `${snapX}px`;
+    gridSnapPreview.style.top = `${snapY}px`;
   });
 
-  el.addEventListener('pointerup', async () => {
+  window.addEventListener('mouseup', async () => {
     if (!dragging) return;
     dragging = false;
+    el.classList.remove('dragging-now');
+    gridSnapPreview.classList.add('hidden');
+
+    if (!moved) return;
+
+    const boardRect = vttBoard.getBoundingClientRect();
+    const units = Math.max(1, Math.min(4, token.grid_units || 1));
+    const currentRawX = parseFloat(el.style.left) || 0;
+    const currentRawY = parseFloat(el.style.top) || 0;
+
+    // Obriga o boneco a ficar exatamente dentro do quadrado correspondente
+    const finalX = snapCoordinateToGrid(currentRawX, units, boardRect.width);
+    const finalY = snapCoordinateToGrid(currentRawY, units, boardRect.height);
+
+    token.x = finalX;
+    token.y = finalY;
+    el.style.left = `${finalX}px`;
+    el.style.top = `${finalY}px`;
+
     if (supabaseClient) {
       await supabaseClient
         .from('campaign_tokens')
-        .update({ x: token.x, y: token.y })
+        .update({ x: finalX, y: finalY })
         .eq('id', token.id);
     }
   });
 }
 
+async function deleteToken(tokenId) {
+  vttTokens = vttTokens.filter((t) => t.id !== tokenId);
+  renderTokens();
+  if (supabaseClient) {
+    await supabaseClient.from('campaign_tokens').delete().eq('id', tokenId);
+  }
+}
+
 // =========================================================
-// 12. BARRA DE 10 JOGADORES & MODAL "MESA"
+// 17. UPLOAD DE MAPAS & GALERIA (LIMITE 30 IMAGENS)
 // =========================================================
-const mesaMenuModal = document.getElementById('mesaMenuModal');
-const closeMesaMenuBtn = document.getElementById('closeMesaMenuBtn');
-const inviteLinkText = document.getElementById('inviteLinkText');
-const copyInviteLinkBtn = document.getElementById('copyInviteLinkBtn');
-const pendingRequestsSection = document.getElementById('pendingRequestsSection');
-const pendingPlayersList = document.getElementById('pendingPlayersList');
-const approvedPlayersList = document.getElementById('approvedPlayersList');
+function setBoardMap(url) {
+  vttMapImage.src = url;
+  vttMapImage.classList.remove('hidden');
+  emptyMapPlaceholder.classList.add('hidden');
+}
 
-const galleryCountTab = document.getElementById('galleryCountTab');
-const galleryQuotaLabel = document.getElementById('galleryQuotaLabel');
-const galleryQuotaFill = document.getElementById('galleryQuotaFill');
-const galleryLockWarning = document.getElementById('galleryLockWarning');
-const gmGalleryUploadRow = document.getElementById('gmGalleryUploadRow');
-const galleryNewImageInput = document.getElementById('galleryNewImageInput');
-const galleryUploadBtn = document.getElementById('galleryUploadBtn');
-const campaignGalleryGrid = document.getElementById('campaignGalleryGrid');
-const tabGrimoireHistoryBtn = document.getElementById('tabGrimoireHistoryBtn');
-const grimoireHistoryList = document.getElementById('grimoireHistoryList');
-
-openMesaMenuBtn.addEventListener('click', async () => {
-  const isGM = selectedCampaign?.role === 'gm';
-  inviteLinkText.textContent = buildInviteLink(selectedCampaign.invite_code);
-  gmGalleryUploadRow.classList.toggle('hidden', !isGM);
-  tabGrimoireHistoryBtn.classList.toggle('hidden', !isGM);
-
-  mesaMenuModal.classList.remove('hidden');
-  await loadCampaignMembers();
-  await loadCampaignAssets();
-  if (isGM) await loadGrimoireHistory();
-});
-
-closeMesaMenuBtn.addEventListener('click', () => mesaMenuModal.classList.add('hidden'));
-copyInviteLinkBtn.addEventListener('click', () => copyTextLink(selectedCampaign.invite_code));
-
-document.querySelectorAll('[data-mesatab]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('[data-mesatab]').forEach((b) => b.classList.remove('active'));
-    btn.classList.add('active');
-
-    const tab = btn.dataset.mesatab;
-    document.getElementById('mesaTabPlayers').classList.toggle('hidden', tab !== 'players');
-    document.getElementById('mesaTabGallery').classList.toggle('hidden', tab !== 'gallery');
-    document.getElementById('mesaTabGrimoireHistory').classList.toggle('hidden', tab !== 'grimoireHistory');
-  });
-});
-
-async function loadCampaignMembers() {
-  if (!supabaseClient) {
-    campaignMembersCache = [
-      {
-        id: 'local-gm',
-        role: 'gm',
-        status: 'approved',
-        character_name: userProfile.display_name,
-        avatar_url: userProfile.avatar_url,
-      },
-    ];
-    renderTopPlayersAndRoster();
+uploadMapBtn.addEventListener('click', async () => {
+  const file = mapFileInput.files[0];
+  if (!file || !selectedCampaign) {
+    alert('Selecione uma imagem de mapa primeiro.');
     return;
   }
 
-  const { data } = await supabaseClient
-    .from('campaign_members')
-    .select('*')
-    .eq('campaign_id', selectedCampaign.id)
-    .order('joined_at', { ascending: true });
+  const url = await uploadCampaignAssetFile(file, 'map');
+  if (!url) return;
 
-  campaignMembersCache = data || [];
-  renderTopPlayersAndRoster();
-}
+  setBoardMap(url);
+  selectedCampaign.map_url = url;
+  mapFileInput.value = '';
 
-function renderTopPlayersAndRoster() {
-  const approved = campaignMembersCache.filter((m) => (m.status || 'approved') === 'approved').slice(0, 10);
-  const pending = campaignMembersCache.filter((m) => m.status === 'pending');
-  const isGM = selectedCampaign?.role === 'gm';
-
-  if (isGM && pending.length > 0) {
-    pendingBadgeDot.textContent = pending.length;
-    pendingBadgeDot.classList.remove('hidden');
-  } else {
-    pendingBadgeDot.classList.add('hidden');
+  if (supabaseClient) {
+    await supabaseClient.from('campaigns').update({ map_url: url }).eq('id', selectedCampaign.id);
   }
-
-  topPlayersStrip.innerHTML = approved
-    .map((m) => {
-      const name = m.character_name || 'Aventureiro';
-      const gmTag = m.role === 'gm' ? '👑 ' : '';
-      return `
-        <div class="player-chip-slot ${m.role === 'gm' ? 'is-gm' : ''}" title="${escapeHtml(name)}">
-          <div class="player-chip-avatar">
-            ${m.avatar_url && !m.avatar_url.startsWith('blob:') ? `<img src="${escapeHtml(m.avatar_url)}" alt="${escapeHtml(name)}" />` : escapeHtml(name.slice(0, 2).toUpperCase())}
-          </div>
-          <span class="player-chip-name">${gmTag}${escapeHtml(name)}</span>
-        </div>
-      `;
-    })
-    .join('');
-
-  if (isGM && pending.length > 0) {
-    pendingRequestsSection.classList.remove('hidden');
-    pendingPlayersList.innerHTML = pending
-      .map(
-        (m) => `
-        <div class="hub-item-card" style="border-color: var(--gold);">
-          <div class="hub-item-info">
-            <div class="hub-thumb">
-              ${m.avatar_url && !m.avatar_url.startsWith('blob:') ? `<img src="${escapeHtml(m.avatar_url)}" />` : escapeHtml((m.character_name || 'AV').slice(0, 2).toUpperCase())}
-            </div>
-            <div>
-              <strong class="hub-item-title">${escapeHtml(m.character_name || 'Aventureiro')}</strong>
-              <span class="hub-item-meta">Solicitou entrada na campanha</span>
-            </div>
-          </div>
-          <div class="hub-item-actions">
-            <button type="button" class="pixel-btn btn-gold" onclick="respondJoinRequest('${m.id}', 'approved')">✔ Autorizar</button>
-            <button type="button" class="pixel-btn btn-crimson" onclick="respondJoinRequest('${m.id}', 'rejected')">✖</button>
-          </div>
-        </div>
-      `
-      )
-      .join('');
-  } else {
-    pendingRequestsSection.classList.add('hidden');
-  }
-
-  approvedPlayersList.innerHTML = approved
-    .map(
-      (m) => `
-      <div class="hub-item-card">
-        <div class="hub-item-info">
-          <div class="hub-thumb">
-            ${m.avatar_url && !m.avatar_url.startsWith('blob:') ? `<img src="${escapeHtml(m.avatar_url)}" />` : escapeHtml((m.character_name || 'AV').slice(0, 2).toUpperCase())}
-          </div>
-          <div>
-            <strong class="hub-item-title">${escapeHtml(m.character_name || 'Aventureiro')}</strong>
-            <span class="hub-item-meta">${m.role === 'gm' ? 'Mestre da Campanha' : 'Jogador Autorizado'}</span>
-          </div>
-        </div>
-        ${
-          isGM && m.role !== 'gm'
-            ? `<button type="button" class="pixel-btn btn-ghost" onclick="respondJoinRequest('${m.id}', 'rejected')">Remover</button>`
-            : ''
-        }
-      </div>
-    `
-    )
-    .join('');
-}
-
-window.respondJoinRequest = async function (memberId, newStatus) {
-  if (!supabaseClient) return;
-  if (newStatus === 'rejected') {
-    await supabaseClient.from('campaign_members').delete().eq('id', memberId);
-  } else {
-    await supabaseClient.from('campaign_members').update({ status: 'approved' }).eq('id', memberId);
-  }
-  await loadCampaignMembers();
-};
+});
 
 async function loadCampaignAssets() {
-  if (!supabaseClient) {
-    updateAssetsQuotaUI();
+  if (!supabaseClient || !selectedCampaign) {
+    updateAssetsQuotaUI(0);
     return;
   }
 
@@ -2018,43 +2848,266 @@ async function loadCampaignAssets() {
     .order('created_at', { ascending: false });
 
   campaignAssetsCache = data || [];
-  updateAssetsQuotaUI();
+  updateAssetsQuotaUI(campaignAssetsCache.length);
+  renderCampaignGallery();
 }
 
-function updateAssetsQuotaUI() {
-  const count = campaignAssetsCache.length;
+function updateAssetsQuotaUI(count) {
   const pct = Math.min(100, Math.round((count / MAX_CAMPAIGN_IMAGES) * 100));
+  assetQuotaMini.textContent = `${count}/${MAX_CAMPAIGN_IMAGES} imgs`;
+  document.getElementById('galleryCountTab').textContent = count;
+  document.getElementById('galleryQuotaLabel').textContent = `${count} / ${MAX_CAMPAIGN_IMAGES} imagens`;
+  document.getElementById('galleryQuotaFill').style.width = `${pct}%`;
+
   const locked = count >= MAX_CAMPAIGN_IMAGES;
+  document.getElementById('galleryLockWarning').classList.toggle('hidden', !locked);
+  uploadMapBtn.disabled = locked;
+  document.getElementById('galleryUploadBtn').disabled = locked;
+}
+
+function renderCampaignGallery() {
+  const grid = document.getElementById('campaignGalleryGrid');
   const isGM = selectedCampaign?.role === 'gm';
 
-  assetQuotaMini.textContent = `${count}/${MAX_CAMPAIGN_IMAGES} imgs`;
-  galleryCountTab.textContent = count;
-  galleryQuotaLabel.textContent = `${count} / ${MAX_CAMPAIGN_IMAGES} imagens`;
-  galleryQuotaFill.style.width = `${pct}%`;
-
-  galleryLockWarning.classList.toggle('hidden', !locked);
-  uploadMapBtn.disabled = locked;
-  galleryUploadBtn.disabled = locked;
-
   if (!campaignAssetsCache.length) {
-    campaignGalleryGrid.innerHTML = `<span class="perch-hint">Nenhuma imagem enviada nesta campanha ainda.</span>`;
+    grid.innerHTML = `<span class="perch-hint">Nenhuma imagem enviada ainda nesta campanha.</span>`;
     return;
   }
 
-  campaignGalleryGrid.innerHTML = campaignAssetsCache
+  grid.innerHTML = campaignAssetsCache
     .map(
       (asset) => `
       <div class="gallery-card">
-        <img src="${escapeHtml(asset.public_url)}" alt="${escapeHtml(asset.file_name || 'Imagem')}" />
-        <small style="font-size: 14px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-          ${escapeHtml(asset.file_name || 'Arquivo')}
-        </small>
+        <img src="${escapeHtml(asset.url)}" alt="Asset" />
+        <div class="gallery-card-actions">
+          ${
+            isGM
+              ? `<button type="button" class="pixel-btn btn-gold" onclick="projectGalleryMap('${escapeHtml(asset.url)}')">Projetar</button>
+                 <button type="button" class="pixel-btn btn-crimson" onclick="deleteCampaignAsset('${asset.id}', '${escapeHtml(asset.storage_path || '')}')">🗑</button>`
+              : `<span class="tool-tip">${escapeHtml(asset.asset_type || 'imagem')}</span>`
+          }
+        </div>
+      </div>
+    `
+    )
+    .join('');
+}
+
+window.projectGalleryMap = async function (url) {
+  if (!selectedCampaign) return;
+  setBoardMap(url);
+  selectedCampaign.map_url = url;
+  if (supabaseClient) {
+    await supabaseClient.from('campaigns').update({ map_url: url }).eq('id', selectedCampaign.id);
+  }
+  mesaMenuModal.classList.add('hidden');
+};
+
+window.deleteCampaignAsset = async function (assetId, storagePath) {
+  if (!confirm('Apagar esta imagem da campanha?')) return;
+  if (supabaseClient) {
+    if (storagePath) {
+      await supabaseClient.storage.from('rpg-assets').remove([storagePath]);
+    }
+    await supabaseClient.from('campaign_assets').delete().eq('id', assetId);
+    await loadCampaignAssets();
+  }
+};
+
+document.getElementById('galleryUploadBtn').addEventListener('click', async () => {
+  const input = document.getElementById('galleryNewImageInput');
+  const file = input.files[0];
+  if (!file) return;
+  await uploadCampaignAssetFile(file, 'gallery');
+  input.value = '';
+});
+
+async function uploadGenericFile(file, folder) {
+  if (!supabaseClient) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  const ext = file.name.split('.').pop() || 'png';
+  const filePath = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
+
+  const { error } = await supabaseClient.storage
+    .from('rpg-assets')
+    .upload(filePath, file, { upsert: true });
+
+  if (error) {
+    alert(`Erro no envio da imagem: ${error.message}`);
+    return null;
+  }
+
+  const { data } = supabaseClient.storage.from('rpg-assets').getPublicUrl(filePath);
+  return data.publicUrl;
+}
+
+async function uploadCampaignAssetFile(file, assetType) {
+  if (!selectedCampaign) return null;
+
+  if (campaignAssetsCache.length >= MAX_CAMPAIGN_IMAGES) {
+    alert(`Limite de ${MAX_CAMPAIGN_IMAGES} imagens atingido nesta campanha! Apague alguma imagem no painel Mesa.`);
+    return null;
+  }
+
+  if (!supabaseClient) {
+    return uploadGenericFile(file, 'local');
+  }
+
+  const ext = file.name.split('.').pop() || 'png';
+  const storagePath = `campaigns/${selectedCampaign.id}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
+
+  const { error } = await supabaseClient.storage
+    .from('rpg-assets')
+    .upload(storagePath, file, { upsert: true });
+
+  if (error) {
+    alert(`Erro ao enviar imagem: ${error.message}`);
+    return null;
+  }
+
+  const { data } = supabaseClient.storage.from('rpg-assets').getPublicUrl(storagePath);
+  const publicUrl = data.publicUrl;
+
+  await supabaseClient.from('campaign_assets').insert([
+    {
+      campaign_id: selectedCampaign.id,
+      uploaded_by: currentUser.id,
+      asset_type: assetType,
+      url: publicUrl,
+      storage_path: storagePath,
+    },
+  ]);
+
+  await loadCampaignAssets();
+  return publicUrl;
+}
+
+// =========================================================
+// 18. PAINEL "MESA" (JOGADORES, APROVAÇÕES, GALERIA, HISTÓRICO)
+// =========================================================
+const mesaMenuModal = document.getElementById('mesaMenuModal');
+const closeMesaMenuBtn = document.getElementById('closeMesaMenuBtn');
+const inviteLinkText = document.getElementById('inviteLinkText');
+const copyInviteLinkBtn = document.getElementById('copyInviteLinkBtn');
+
+openMesaMenuBtn.addEventListener('click', async () => {
+  if (!selectedCampaign) return;
+  inviteLinkText.textContent = buildInviteLink(selectedCampaign.invite_code);
+  mesaMenuModal.classList.remove('hidden');
+  await loadCampaignMembers();
+  await loadCampaignAssets();
+  await loadGrimoireHistory();
+});
+
+closeMesaMenuBtn.addEventListener('click', () => mesaMenuModal.classList.add('hidden'));
+copyInviteLinkBtn.addEventListener('click', () => {
+  if (selectedCampaign) copyTextLink(selectedCampaign.invite_code);
+});
+
+document.querySelectorAll('[data-mesatab]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.mesatab;
+    document.querySelectorAll('[data-mesatab]').forEach((b) => b.classList.toggle('active', b === btn));
+    document.getElementById('mesaTabPlayers').classList.toggle('hidden', tab !== 'players');
+    document.getElementById('mesaTabGallery').classList.toggle('hidden', tab !== 'gallery');
+    document.getElementById('mesaTabGrimoireHistory').classList.toggle('hidden', tab !== 'grimoireHistory');
+  });
+});
+
+async function loadCampaignMembers() {
+  if (!supabaseClient || !selectedCampaign) {
+    topPlayersStrip.innerHTML = `
+      <div class="player-chip-slot is-gm">
+        <div class="player-chip-avatar">GM</div>
+        <span class="player-chip-name">${escapeHtml(userProfile.display_name)}</span>
+      </div>
+    `;
+    return;
+  }
+
+  const { data } = await supabaseClient
+    .from('campaign_members')
+    .select('*')
+    .eq('campaign_id', selectedCampaign.id)
+    .order('joined_at', { ascending: true });
+
+  campaignMembersCache = data || [];
+  const approved = campaignMembersCache.filter((m) => m.status === 'approved').slice(0, 10);
+  const pending = campaignMembersCache.filter((m) => m.status === 'pending');
+
+  const isGM = selectedCampaign.role === 'gm';
+  pendingBadgeDot.classList.toggle('hidden', !(isGM && pending.length > 0));
+
+  topPlayersStrip.innerHTML = approved
+    .map((m) => {
+      const displayName = m.character_name || 'Aventureiro';
+      return `
+        <div class="player-chip-slot ${m.role === 'gm' ? 'is-gm' : ''}">
+          <div class="player-chip-avatar">
+            ${
+              m.avatar_url && !m.avatar_url.startsWith('blob:')
+                ? `<img src="${escapeHtml(m.avatar_url)}" alt="${escapeHtml(displayName)}" />`
+                : escapeHtml(displayName.slice(0, 2).toUpperCase())
+            }
+          </div>
+          <span class="player-chip-name">${escapeHtml(displayName)}</span>
+        </div>
+      `;
+    })
+    .join('');
+
+  const pendingSection = document.getElementById('pendingRequestsSection');
+  const pendingList = document.getElementById('pendingPlayersList');
+  const approvedList = document.getElementById('approvedPlayersList');
+
+  if (isGM && pending.length > 0) {
+    pendingSection.classList.remove('hidden');
+    pendingList.innerHTML = pending
+      .map(
+        (m) => `
+        <div class="hub-item-card">
+          <div>
+            <strong class="hub-item-title">${escapeHtml(m.character_name || 'Aventureiro')}</strong>
+            <span class="hub-item-meta">Solicitando vaga na mesa</span>
+          </div>
+          <div class="hub-item-actions">
+            <button type="button" class="pixel-btn btn-gold" onclick="decideMemberRequest('${m.id}', 'approved')">✔ Aprovar</button>
+            <button type="button" class="pixel-btn btn-crimson" onclick="decideMemberRequest('${m.id}', 'rejected')">✖ Recusar</button>
+          </div>
+        </div>
+      `
+      )
+      .join('');
+  } else {
+    pendingSection.classList.add('hidden');
+  }
+
+  approvedList.innerHTML = approved
+    .map(
+      (m) => `
+      <div class="hub-item-card">
+        <div class="hub-item-info">
+          <div class="hub-thumb">
+            ${
+              m.avatar_url && !m.avatar_url.startsWith('blob:')
+                ? `<img src="${escapeHtml(m.avatar_url)}" alt="" />`
+                : escapeHtml((m.character_name || 'AV').slice(0, 2).toUpperCase())
+            }
+          </div>
+          <div>
+            <strong class="hub-item-title">${escapeHtml(m.character_name || 'Aventureiro')}</strong>
+            <span class="hub-item-meta">${m.role === 'gm' ? 'Mestre da Mesa' : 'Aventureiro Autorizado'}</span>
+          </div>
+        </div>
         ${
-          isGM
-            ? `<div class="gallery-card-actions">
-                <button type="button" class="pixel-btn btn-gold" onclick="applyGalleryMap('${escapeHtml(asset.public_url)}')">Usar Mapa</button>
-                <button type="button" class="pixel-btn btn-crimson" onclick="deleteCampaignAsset('${asset.id}', '${escapeHtml(asset.file_path || '')}')">Apagar</button>
-              </div>`
+          isGM && m.role !== 'gm'
+            ? `<button type="button" class="pixel-btn btn-crimson" onclick="decideMemberRequest('${m.id}', 'rejected')">Remover</button>`
             : ''
         }
       </div>
@@ -2063,305 +3116,147 @@ function updateAssetsQuotaUI() {
     .join('');
 }
 
-galleryUploadBtn.addEventListener('click', async () => {
-  const file = galleryNewImageInput.files[0];
-  if (!file) {
-    alert('Selecione uma imagem primeiro.');
-    return;
-  }
-  galleryUploadBtn.disabled = true;
-  await uploadCampaignAsset(file, 'map');
-  galleryNewImageInput.value = '';
-});
-
-window.applyGalleryMap = async function (url) {
-  setBoardMap(url);
-  if (supabaseClient) {
-    await supabaseClient.from('campaigns').update({ active_map_url: url }).eq('id', selectedCampaign.id);
-  }
-  appendTableLog('🗺 O Mestre ativou um mapa da galeria!');
-  mesaMenuModal.classList.add('hidden');
-};
-
-window.deleteCampaignAsset = async function (assetId, filePath) {
-  if (!confirm('Apagar esta imagem da campanha? Isso libera espaço no limite de 30 imagens.')) return;
-
-  if (!supabaseClient) {
-    campaignAssetsCache = campaignAssetsCache.filter((a) => a.id !== assetId);
-    updateAssetsQuotaUI();
-    return;
-  }
-
-  if (filePath) {
-    await supabaseClient.storage.from('rpg-assets').remove([filePath]);
-  }
-  await supabaseClient.from('campaign_assets').delete().eq('id', assetId);
-  await loadCampaignAssets();
-};
-
-async function loadGrimoireHistory() {
-  if (!supabaseClient) {
-    grimoireHistoryList.innerHTML = `<span class="perch-hint">Conecte o Supabase para listar o histórico na nuvem.</span>`;
-    return;
-  }
-
-  const { data } = await supabaseClient
-    .from('grimoire_pages')
-    .select('*')
-    .eq('campaign_id', selectedCampaign.id)
-    .order('page_number', { ascending: true });
-
-  const pages = (data || []).filter((p) => (p.title && p.title.trim()) || (p.content && p.content.trim()));
-
-  if (!pages.length) {
-    grimoireHistoryList.innerHTML = `<span class="perch-hint">Nenhuma página salva no Grimório desta campanha ainda.</span>`;
-    return;
-  }
-
-  grimoireHistoryList.innerHTML = pages
-    .map(
-      (p) => `
-      <div class="hub-item-card">
-        <div>
-          <strong class="hub-item-title">PÁGINA ${p.page_number} — ${escapeHtml(p.title || 'Sem título')}</strong>
-          <span class="hub-item-meta">${escapeHtml((p.content || '').slice(0, 75))}...</span>
-        </div>
-        <button type="button" class="pixel-btn btn-gold" onclick="jumpToGrimoirePage(${p.page_number})">Abrir</button>
-      </div>
-    `
-    )
-    .join('');
-}
-
-window.jumpToGrimoirePage = async function (pageNum) {
-  mesaMenuModal.classList.add('hidden');
-  currentGrimoirePage = pageNum;
-  grimoireModal.classList.remove('hidden');
-  await loadGrimoirePage(pageNum);
-};
-
-// =========================================================
-// 13. MIRA DE EFEITO + TESTE DE CD + CHAT COM LIMPAR
-// =========================================================
-function toggleTargetingMode(forceState) {
-  isTargeting = typeof forceState === 'boolean' ? forceState : !isTargeting;
-  targetModeBtn.classList.toggle('target-active', isTargeting);
-  vttBoard.classList.toggle('targeting-cursor', isTargeting);
-}
-
-targetModeBtn.addEventListener('click', () => toggleTargetingMode());
-closeTargetModalBtn.addEventListener('click', () => targetModal.classList.add('hidden'));
-
-targetEffectForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  if (!targetedToken) return;
-
-  const condition = document.getElementById('effectTypeSelect').value;
-  const attribute = document.getElementById('saveAttrSelect').value;
-  const dc = Number(document.getElementById('effectDcInput').value) || 13;
-
-  const payload = {
-    token_id: targetedToken.id,
-    token_name: targetedToken.name,
-    owner_id: targetedToken.owner_id,
-    condition,
-    attribute,
-    dc,
-  };
-
-  targetModal.classList.add('hidden');
-  await broadcastTableEvent('target_save', payload);
-});
-
-async function broadcastTableEvent(event_type, payload) {
-  if (!supabaseClient) {
-    handleIncomingTableEvent({ event_type, payload });
-    return;
-  }
-  await supabaseClient.from('table_events').insert([
-    { campaign_id: selectedCampaign.id, event_type, payload },
-  ]);
-}
-
-function handleIncomingTableEvent(ev) {
-  const { event_type, payload } = ev;
-
-  if (event_type === 'dice_roll') {
-    appendTableLog(`🎲 <strong>${escapeHtml(payload.roller)}</strong> rolou d${payload.sides}: <strong>${escapeHtml(String(payload.total))}</strong>`);
-  }
-
-  if (event_type === 'chat_msg') {
-    appendTableLog(`💬 <strong>${escapeHtml(payload.sender)}:</strong> ${escapeHtml(payload.text)}`);
-  }
-
-  if (event_type === 'target_save') {
-    appendTableLog(
-      `🎯 Alvo <strong>${escapeHtml(payload.token_name)}</strong> testa <strong>${escapeHtml(payload.attribute)} (CD ${payload.dc})</strong> contra <strong>${escapeHtml(payload.condition)}</strong>!`
-    );
-
-    const isMyToken = payload.owner_id === currentUser.id;
-    const isGM = selectedCampaign?.role === 'gm';
-
-    if (isMyToken || isGM) {
-      pendingSavePayload = payload;
-      saveCheckTitle.textContent = `RESISTÊNCIA: ${payload.token_name.toUpperCase()}`;
-      saveCheckDesc.innerHTML = `Efeito: <strong>${escapeHtml(payload.condition)}</strong> • Teste de <strong>${escapeHtml(payload.attribute)}</strong> contra <strong>CD ${payload.dc}</strong>.`;
-      saveCheckModal.classList.remove('hidden');
-    }
-  }
-
-  if (event_type === 'status_applied') {
-    const bannerText = `${payload.token_name.toUpperCase()} — ${payload.condition.toUpperCase()}!`;
-    showGlobalConditionAlert(bannerText, `Rolou ${payload.total} contra CD ${payload.dc}`);
-    appendTableLog(`☠ <strong>${escapeHtml(bannerText)}</strong> (${payload.total} vs CD ${payload.dc})`, true);
-  }
-}
-
-rollSaveBtn.addEventListener('click', async () => {
-  if (!pendingSavePayload) return;
-  const mod = Number(saveModInput.value) || 0;
-  const d20 = Math.floor(Math.random() * 20) + 1;
-  const total = d20 + mod;
-  const passed = total >= pendingSavePayload.dc;
-
-  saveCheckModal.classList.add('hidden');
-
-  if (passed) {
-    await broadcastTableEvent('dice_roll', {
-      roller: `${pendingSavePayload.token_name} (PASSOU vs CD ${pendingSavePayload.dc})`,
-      sides: 20,
-      total: `${d20}${mod >= 0 ? '+' + mod : mod} = ${total}`,
-    });
+window.decideMemberRequest = async function (memberId, decision) {
+  if (!supabaseClient) return;
+  if (decision === 'rejected') {
+    await supabaseClient.from('campaign_members').delete().eq('id', memberId);
   } else {
-    const target = vttTokens.find((t) => t.id === pendingSavePayload.token_id);
-    const updatedConditions = Array.from(
-      new Set([...(target?.conditions || []), pendingSavePayload.condition])
-    );
-
-    if (target) {
-      target.conditions = updatedConditions;
-      renderTokens();
-    }
-
-    if (supabaseClient && target) {
-      await supabaseClient
-        .from('campaign_tokens')
-        .update({ conditions: updatedConditions })
-        .eq('id', target.id);
-    }
-
-    await broadcastTableEvent('status_applied', {
-      token_name: pendingSavePayload.token_name,
-      condition: pendingSavePayload.condition,
-      total,
-      dc: pendingSavePayload.dc,
-    });
+    await supabaseClient.from('campaign_members').update({ status: 'approved' }).eq('id', memberId);
   }
+  await loadCampaignMembers();
+};
 
-  pendingSavePayload = null;
-});
-
-function showGlobalConditionAlert(title, sub) {
-  globalAlertTitle.textContent = title;
-  globalAlertSub.textContent = sub;
-  globalAlertBanner.classList.remove('hidden');
-
-  clearTimeout(alertTimeout);
-  alertTimeout = setTimeout(() => {
-    globalAlertBanner.classList.add('hidden');
-  }, 6000);
-}
-
+// =========================================================
+// 19. DADOS, CHAT & REALTIME
+// =========================================================
 document.querySelectorAll('.die-btn').forEach((btn) => {
   btn.addEventListener('click', async () => {
-    const sides = Number(btn.dataset.die);
-    const total = Math.floor(Math.random() * sides) + 1;
-    const roller = selectedCampaign?.myCharName || userProfile.display_name || 'Aventureiro';
-    await broadcastTableEvent('dice_roll', { roller, sides, total });
+    const sides = parseInt(btn.dataset.die, 10);
+    const roll = Math.floor(Math.random() * sides) + 1;
+    const author = selectedCampaign?.myCharName || userProfile.display_name || 'Aventureiro';
+    const msg = `🎲 ${author} rolou 1d${sides}: ${roll}${roll === sides ? ' (CRÍTICO!)' : ''}`;
+    appendLog(msg);
+    await broadcastTableEvent({ type: 'chat', text: msg });
   });
 });
 
 tableChatForm.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const text = tableChatInput.value.trim();
-  if (!text) return;
+  const raw = tableChatInput.value.trim();
+  if (!raw) return;
+  const author = selectedCampaign?.myCharName || userProfile.display_name || 'Aventureiro';
+  const msg = `${author}: ${raw}`;
   tableChatInput.value = '';
-  const sender = selectedCampaign?.myCharName || userProfile.display_name || 'Aventureiro';
-  await broadcastTableEvent('chat_msg', { sender, text });
+  appendLog(msg);
+  await broadcastTableEvent({ type: 'chat', text: msg });
 });
 
 clearChatBtn.addEventListener('click', () => {
-  const wantsToClear = confirm('Deseja apagar as mensagens deste chat da sua tela?');
-  if (wantsToClear) {
-    diceLogList.innerHTML = `<div class="log-entry">Chat limpo pelo jogador.</div>`;
-  }
+  diceLogList.innerHTML = `<div class="log-entry">Chat limpo localmente.</div>`;
 });
 
-function appendTableLog(html, isStatus = false) {
+function appendLog(text, isStatus = false) {
   const div = document.createElement('div');
   div.className = `log-entry ${isStatus ? 'status-log' : ''}`;
-  div.innerHTML = html;
-  diceLogList.prepend(div);
+  div.textContent = text;
+  diceLogList.appendChild(div);
+  diceLogList.scrollTop = diceLogList.scrollHeight;
 }
 
-// =========================================================
-// 14. REALTIME SUPABASE
-// =========================================================
+async function broadcastTableEvent(payload) {
+  if (!supabaseClient || !selectedCampaign) return;
+  await supabaseClient.from('table_events').insert([
+    {
+      campaign_id: selectedCampaign.id,
+      event_type: payload.type,
+      payload,
+    },
+  ]);
+}
+
 function subscribeRealtimeTable(campaignId) {
   if (!supabaseClient) return;
+  if (realtimeChannel) supabaseClient.removeChannel(realtimeChannel);
 
   realtimeChannel = supabaseClient
-    .channel(`table_${campaignId}`)
+    .channel(`vtt-room-${campaignId}`)
     .on(
       'postgres_changes',
       { event: 'UPDATE', schema: 'public', table: 'campaigns', filter: `id=eq.${campaignId}` },
       (payload) => {
-        if (payload.new?.active_map_url !== undefined) {
-          setBoardMap(payload.new.active_map_url);
+        if (payload.new?.map_url) {
+          setBoardMap(payload.new.map_url);
         }
       }
     )
     .on(
       'postgres_changes',
       { event: '*', schema: 'public', table: 'campaign_tokens', filter: `campaign_id=eq.${campaignId}` },
-      (payload) => {
-        if (payload.eventType === 'INSERT') {
-          if (!vttTokens.some((t) => t.id === payload.new.id)) vttTokens.push(payload.new);
-        } else if (payload.eventType === 'UPDATE') {
-          const idx = vttTokens.findIndex((t) => t.id === payload.new.id);
-          if (idx !== -1) vttTokens[idx] = payload.new;
-        } else if (payload.eventType === 'DELETE') {
-          vttTokens = vttTokens.filter((t) => t.id !== payload.old.id);
-        }
-        renderTokens();
+      async () => {
+        await loadTokensFromDb();
       }
     )
     .on(
       'postgres_changes',
       { event: '*', schema: 'public', table: 'campaign_members', filter: `campaign_id=eq.${campaignId}` },
-      () => loadCampaignMembers()
+      async () => {
+        await loadCampaignMembers();
+      }
     )
     .on(
       'postgres_changes',
       { event: '*', schema: 'public', table: 'campaign_assets', filter: `campaign_id=eq.${campaignId}` },
-      () => loadCampaignAssets()
+      async () => {
+        await loadCampaignAssets();
+      }
     )
     .on(
       'postgres_changes',
       { event: 'INSERT', schema: 'public', table: 'table_events', filter: `campaign_id=eq.${campaignId}` },
-      (payload) => handleIncomingTableEvent(payload.new)
+      (payload) => {
+        const ev = payload.new?.payload;
+        if (!ev) return;
+
+        if (ev.type === 'chat') {
+          const author = selectedCampaign?.myCharName || userProfile.display_name || 'Aventureiro';
+          if (!ev.text.startsWith(`${author}:`) && !ev.text.startsWith(`🎲 ${author} `)) {
+            appendLog(ev.text);
+          }
+        } else if (ev.type === 'save_request') {
+          if (ev.senderUserId !== currentUser.id) {
+            appendLog(`🎯 ${ev.senderName} lançou [${ev.effectName}] em ${ev.targetTokenName} (CD ${ev.dc}).`, true);
+          }
+          if (ev.targetOwnerId === currentUser.id && ev.senderUserId !== currentUser.id) {
+            openIncomingSaveModal(ev);
+          }
+        } else if (ev.type === 'save_result') {
+          const ef = getEffectById(ev.effectId);
+          const tok = vttTokens.find((t) => t.id === ev.tokenId);
+          if (tok) triggerTokenVfx(tok, ev.effectId);
+          showGlobalAlert(
+            ef.icon,
+            `${ev.tokenName.toUpperCase()} — ${ev.passed ? 'RESISTIU!' : ev.effectName.toUpperCase()}`,
+            ev.summary
+          );
+          appendLog(`🎲 ${ev.summary}`, !ev.passed);
+        } else if (ev.type === 'ruler_sync') {
+          drawRulerOverlay(ev);
+        } else if (ev.type === 'ruler_clear') {
+          rCtx.clearRect(0, 0, rulerCanvas.width, rulerCanvas.height);
+        }
+      }
     )
     .subscribe();
 }
 
 // =========================================================
-// 15. GRIMÓRIO DO MESTRE (200 PÁGINAS x 500 CARACTERES)
+// 20. GRIMÓRIO DO MESTRE (200 PÁGINAS)
 // =========================================================
 const grimoireModal = document.getElementById('grimoireModal');
 const closeGrimoireBtn = document.getElementById('closeGrimoireBtn');
-const grimoirePageInput = document.getElementById('grimoirePageInput');
 const prevGrimoireBtn = document.getElementById('prevGrimoireBtn');
 const nextGrimoireBtn = document.getElementById('nextGrimoireBtn');
+const grimoirePageInput = document.getElementById('grimoirePageInput');
 const grimoireTitleInput = document.getElementById('grimoireTitleInput');
 const grimoireContentInput = document.getElementById('grimoireContentInput');
 const grimoireCharCount = document.getElementById('grimoireCharCount');
@@ -2384,40 +3279,38 @@ grimoireContentInput.addEventListener('input', () => {
 
 prevGrimoireBtn.addEventListener('click', async () => {
   if (currentGrimoirePage > 1) {
-    currentGrimoirePage--;
-    await loadGrimoirePage(currentGrimoirePage);
+    await loadGrimoirePage(currentGrimoirePage - 1);
   }
 });
 
 nextGrimoireBtn.addEventListener('click', async () => {
   if (currentGrimoirePage < 200) {
-    currentGrimoirePage++;
-    await loadGrimoirePage(currentGrimoirePage);
+    await loadGrimoirePage(currentGrimoirePage + 1);
   }
 });
 
 grimoirePageInput.addEventListener('change', async () => {
-  const num = Math.min(200, Math.max(1, Number(grimoirePageInput.value) || 1));
-  currentGrimoirePage = num;
-  await loadGrimoirePage(num);
+  const p = Math.max(1, Math.min(200, parseInt(grimoirePageInput.value, 10) || 1));
+  await loadGrimoirePage(p);
 });
 
 async function loadGrimoirePage(pageNum) {
+  currentGrimoirePage = pageNum;
   grimoirePageInput.value = pageNum;
   grimoireSaveStatus.textContent = 'Carregando...';
 
-  if (!supabaseClient) {
-    const key = `grim_${selectedCampaign.id}_${pageNum}`;
+  if (!supabaseClient || !selectedCampaign) {
+    const key = `rp_grimoire_${selectedCampaign?.id || 'local'}_${pageNum}`;
     const saved = JSON.parse(localStorage.getItem(key) || '{"title":"","content":""}');
-    grimoireTitleInput.value = saved.title;
-    grimoireContentInput.value = saved.content;
-    grimoireCharCount.textContent = `${saved.content.length} / 500 caracteres`;
-    grimoireSaveStatus.textContent = 'Salvo localmente';
+    grimoireTitleInput.value = saved.title || '';
+    grimoireContentInput.value = saved.content || '';
+    grimoireCharCount.textContent = `${grimoireContentInput.value.length} / 500 caracteres`;
+    grimoireSaveStatus.textContent = 'Pronto';
     return;
   }
 
   const { data } = await supabaseClient
-    .from('grimoire_pages')
+    .from('campaign_grimoire')
     .select('*')
     .eq('campaign_id', selectedCampaign.id)
     .eq('page_number', pageNum)
@@ -2426,22 +3319,23 @@ async function loadGrimoirePage(pageNum) {
   grimoireTitleInput.value = data?.title || '';
   grimoireContentInput.value = data?.content || '';
   grimoireCharCount.textContent = `${grimoireContentInput.value.length} / 500 caracteres`;
-  grimoireSaveStatus.textContent = data ? 'Sincronizado' : 'Página em branco';
+  grimoireSaveStatus.textContent = data ? 'Salvo' : 'Página em branco';
 }
 
 saveGrimoireBtn.addEventListener('click', async () => {
+  if (!selectedCampaign) return;
   const title = grimoireTitleInput.value.trim();
   const content = grimoireContentInput.value.slice(0, 500);
   grimoireSaveStatus.textContent = 'Salvando...';
 
   if (!supabaseClient) {
-    const key = `grim_${selectedCampaign.id}_${currentGrimoirePage}`;
+    const key = `rp_grimoire_${selectedCampaign.id}_${currentGrimoirePage}`;
     localStorage.setItem(key, JSON.stringify({ title, content }));
     grimoireSaveStatus.textContent = 'Salvo!';
     return;
   }
 
-  const { error } = await supabaseClient.from('grimoire_pages').upsert(
+  const { error } = await supabaseClient.from('campaign_grimoire').upsert(
     [
       {
         campaign_id: selectedCampaign.id,
@@ -2454,22 +3348,65 @@ saveGrimoireBtn.addEventListener('click', async () => {
     { onConflict: 'campaign_id,page_number' }
   );
 
-  grimoireSaveStatus.textContent = error ? `Erro: ${error.message}` : 'Salvo na nuvem!';
+  grimoireSaveStatus.textContent = error ? `Erro: ${error.message}` : 'Salvo!';
 });
 
+async function loadGrimoireHistory() {
+  const listEl = document.getElementById('grimoireHistoryList');
+  if (!supabaseClient || !selectedCampaign) {
+    listEl.innerHTML = `<span class="perch-hint">Salve páginas no Grimório para vê-las aqui.</span>`;
+    return;
+  }
+
+  const { data } = await supabaseClient
+    .from('campaign_grimoire')
+    .select('*')
+    .eq('campaign_id', selectedCampaign.id)
+    .order('page_number', { ascending: true });
+
+  const pages = (data || []).filter((p) => p.title || p.content);
+  if (!pages.length) {
+    listEl.innerHTML = `<span class="perch-hint">Nenhuma página escrita no Grimório ainda.</span>`;
+    return;
+  }
+
+  listEl.innerHTML = pages
+    .map(
+      (p) => `
+      <div class="hub-item-card">
+        <div>
+          <strong class="hub-item-title">Página ${p.page_number}${p.title ? ` — ${escapeHtml(p.title)}` : ''}</strong>
+          <span class="hub-item-meta">${escapeHtml((p.content || '').slice(0, 75))}...</span>
+        </div>
+        <button type="button" class="pixel-btn btn-gold" onclick="openGrimoireAtPage(${p.page_number})">Abrir</button>
+      </div>
+    `
+    )
+    .join('');
+}
+
+window.openGrimoireAtPage = async function (pageNum) {
+  mesaMenuModal.classList.add('hidden');
+  grimoireModal.classList.remove('hidden');
+  await loadGrimoirePage(pageNum);
+};
+
+// =========================================================
+// 21. UTILITÁRIOS & SESSÃO INICIAL
+// =========================================================
 function escapeHtml(str) {
-  return String(str)
+  return String(str || '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
 }
 
-// Restaura sessão ativa ao recarregar a página
-if (supabaseClient) {
-  supabaseClient.auth.getSession().then(({ data }) => {
-    if (data?.session?.user) {
-      showProfileHub(data.session.user);
-    }
-  });
-}
+(async function initSession() {
+  if (!supabaseClient) return;
+  const { data } = await supabaseClient.auth.getSession();
+  if (data?.session?.user) {
+    await showProfileHub(data.session.user);
+  }
+})();
