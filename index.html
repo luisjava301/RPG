@@ -415,6 +415,9 @@
             <span class="dock-icon">📏</span>
             <span>Régua</span>
           </button>
+          <button type="button" id="dockTabDraw" class="dock-tab-btn" title="Desenhar no Mapa">
+            🖌️<span>Desenhar</span>
+          </button>
         </div>
 
         <div id="gmDockGroup" class="dock-group hidden">
@@ -464,9 +467,13 @@
 
         <!-- ABA 2: EFEITOS & CONDIÇÕES -->
         <div id="sidebarEffectsView" class="sidebar-tab-content hidden">
-          <div class="tool-panel">
+          <div class="tool-panel">  
             <h4>✨ EFEITOS & CONDIÇÕES</h4>
             <p class="tool-tip">Escolha um efeito ilustrativo e clique no token alvo para enviar o teste de CD.</p>
+            <div id="gmActiveConditionsBox" class="hidden" style="background: rgba(230,57,70,0.1); border: 1px solid #e63946; padding: 8px; margin-bottom: 10px;">
+              <strong style="display:block; font-size: 9px; color: #ffe680; margin-bottom: 6px;">🛡 CONDIÇÕES ATIVAS (MESTRE)</strong>
+              <div id="activeTokenConditionsList" style="display: flex; flex-direction: column; gap: 6px;"></div>
+            </div>
             <input type="text" id="effectSearchInput" placeholder="Filtrar efeito..." />
           </div>
 
@@ -511,6 +518,40 @@
             </button>
           </div>
         </div>
+        <div id="sidebarDrawView" class="sidebar-panel hidden">
+          <h3 class="panel-title">🖌️ DESENHAR NO MAPA</h3>
+          <button type="button" id="toggleDrawBtn" class="pixel-btn btn-gold full-width">
+            🖌️ Ativar Pincel
+          </button>
+
+          <div class="tool-group" style="margin-top: 10px;">
+            <label class="tool-label">COR DO PINCEL</label>
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+              <input type="color" id="drawColorPicker" value="#f4b41a" style="width: 42px; height: 32px; border: 2px solid #f4b41a; background: #09060d; cursor: pointer;" />
+              <div id="drawColorSwatches" style="display: flex; gap: 5px; flex-wrap: wrap;">
+                <button type="button" class="draw-swatch active" data-color="#f4b41a" style="background:#f4b41a;"></button>
+                <button type="button" class="draw-swatch" data-color="#e63946" style="background:#e63946;"></button>
+                <button type="button" class="draw-swatch" data-color="#2ec4b6" style="background:#2ec4b6;"></button>
+                <button type="button" class="draw-swatch" data-color="#40916c" style="background:#40916c;"></button>
+                <button type="button" class="draw-swatch" data-color="#a855f7" style="background:#a855f7;"></button>
+                <button type="button" class="draw-swatch" data-color="#ffffff" style="background:#ffffff;"></button>
+              </div>
+            </div>
+
+            <label class="tool-label">ESPESSURA</label>
+            <div style="display: flex; gap: 6px; margin-bottom: 10px;">
+              <button type="button" class="pixel-btn btn-ghost draw-size-btn" data-brush="2">Fino</button>
+              <button type="button" class="pixel-btn btn-gold draw-size-btn active" data-brush="4">Médio</button>
+              <button type="button" class="pixel-btn btn-ghost draw-size-btn" data-brush="8">Grosso</button>
+            </div>
+
+            <div style="display: flex; gap: 6px;">
+              <button type="button" id="undoDrawBtn" class="pixel-btn btn-ghost full-width">↩ Desfazer</button>
+              <button type="button" id="clearDrawBtn" class="pixel-btn btn-crimson full-width">🗑 Limpar</button>
+            </div>
+          </div>
+          <p class="tool-tip">Com o pincel ativo, arraste no mapa para rabiscar rotas, áreas ou marcações para toda a mesa.</p>
+        </div>
       </aside>
 
       <!-- Tabuleiro Central -->
@@ -527,6 +568,8 @@
           <div id="tokensLayer" class="tokens-layer"></div>
           <canvas id="rulerCanvas" class="board-overlay-canvas"></canvas>
           <canvas id="vfxCanvas" class="board-overlay-canvas"></canvas>
+          <canvas id="drawCanvas" class="board-overlay-canvas"></canvas>
+          <div id="selectionBox" class="selection-marquee-box hidden"></div>
         </div>
       </div>
 

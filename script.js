@@ -1481,48 +1481,9 @@ window.enterCampaignById = async function (campaignId, role, charName) {
 };
 
 // =========================================================
-// 11. CATÁLOGO DE 17 EFEITOS & CONDIÇÕES COM ILUSTRAÇÕES
+// 11. CATÁLOGO DE 15 CONDIÇÕES COM ILUSTRAÇÕES
 // =========================================================
 const EFFECTS_CATALOG = [
-  {
-    id: 'CORTE',
-    name: 'Corte',
-    category: 'Ataque Físico',
-    defaultAttr: 'Destreza',
-    icon: '⚔️',
-    color: '#e63946',
-    desc: 'Golpe cortante de lâmina que rasga a guarda do alvo e provoca sangramento visual.',
-    svg: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
-      <rect x="11" y="1" width="3" height="2" fill="#ffe680"/>
-      <rect x="9" y="3" width="3" height="2" fill="#e2e8f0"/>
-      <rect x="7" y="5" width="3" height="2" fill="#ffffff"/>
-      <rect x="5" y="7" width="3" height="2" fill="#cbd5e1"/>
-      <rect x="3" y="9" width="3" height="2" fill="#e63946"/>
-      <rect x="2" y="11" width="2" height="2" fill="#f4b41a"/>
-      <rect x="1" y="13" width="2" height="2" fill="#7a0c12"/>
-      <rect x="8" y="9" width="5" height="1" fill="#ff4d6d"/>
-      <rect x="6" y="11" width="6" height="1" fill="#e63946"/>
-    </svg>`,
-  },
-  {
-    id: 'FLECHA',
-    name: 'Flecha',
-    category: 'Ataque à Distância',
-    defaultAttr: 'Destreza',
-    icon: '🏹',
-    color: '#f4b41a',
-    desc: 'Disparo perfurante de alta velocidade que atravessa o campo até atingir o alvo.',
-    svg: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
-      <rect x="11" y="2" width="3" height="3" fill="#cbd5e1"/>
-      <rect x="13" y="1" width="2" height="2" fill="#ffffff"/>
-      <rect x="9" y="5" width="2" height="2" fill="#c98a1e"/>
-      <rect x="7" y="7" width="2" height="2" fill="#c98a1e"/>
-      <rect x="5" y="9" width="2" height="2" fill="#c98a1e"/>
-      <rect x="2" y="10" width="3" height="2" fill="#e63946"/>
-      <rect x="4" y="12" width="2" height="3" fill="#e63946"/>
-      <rect x="1" y="13" width="2" height="2" fill="#ffe680"/>
-    </svg>`,
-  },
   {
     id: 'AGARRADO',
     name: 'Agarrado',
@@ -1646,7 +1607,7 @@ const EFFECTS_CATALOG = [
     defaultAttr: 'Constituição',
     icon: '🪫',
     color: '#f97316',
-    desc: 'Nível cumulativo (até 6) de cansaço extremo que vai piorando o desempenho do personagem — no nível 6, resulta em morte. (Na versão de 2024, cada nível reduz testes com d20 em 2 × nível e deslocamento em 1,5 m por nível; na de 2014, cada nível aplica efeitos graduais até o limite).',
+    desc: 'Nível cumulativo (até 6) de cansaço extremo que piora o desempenho — no nível 6 resulta em morte.',
     svg: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
       <rect x="4" y="2" width="8" height="2" fill="#cbd5e1"/>
       <rect x="5" y="4" width="6" height="2" fill="#64748b"/>
@@ -1696,7 +1657,7 @@ const EFFECTS_CATALOG = [
     defaultAttr: 'Constituição',
     icon: '💤',
     color: '#38bdf8',
-    desc: 'Fica incapacitado e caído, solta o que segura, tem deslocamento 0, falha em resistências de Força/Destreza e ataques a 1,5 m têm vantagem e acerto crítico automático.',
+    desc: 'Fica incapacitado e caído, solta o que segura, deslocamento 0, falha em resistências de Força/Destreza e ataques a 1,5 m têm vantagem e crítico automático.',
     svg: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
       <rect x="8" y="2" width="5" height="1" fill="#7dd3fc"/>
       <rect x="10" y="3" width="2" height="1" fill="#7dd3fc"/>
@@ -1784,7 +1745,7 @@ function getEffectById(id) {
 }
 
 // =========================================================
-// 12. TABULEIRO TÁTICO VTT (GRADE, TAMANHO TOKEN, EFEITOS, RÉGUA)
+// 12. TABULEIRO TÁTICO VTT (GRADE, EFEITOS, RÉGUA, DESENHO & SELEÇÃO)
 // =========================================================
 const vttRoleTag = document.getElementById('vttRoleTag');
 const vttCampaignName = document.getElementById('vttCampaignName');
@@ -1800,9 +1761,12 @@ const leaveTableBtn = document.getElementById('leaveTableBtn');
 const dockTabTokens = document.getElementById('dockTabTokens');
 const dockTabEffects = document.getElementById('dockTabEffects');
 const dockTabRuler = document.getElementById('dockTabRuler');
+const dockTabDraw = document.getElementById('dockTabDraw');
+
 const sidebarTokensView = document.getElementById('sidebarTokensView');
 const sidebarEffectsView = document.getElementById('sidebarEffectsView');
 const sidebarRulerView = document.getElementById('sidebarRulerView');
+const sidebarDrawView = document.getElementById('sidebarDrawView');
 
 const gmMapBox = document.getElementById('gmMapBox');
 const assetQuotaMini = document.getElementById('assetQuotaMini');
@@ -1818,9 +1782,12 @@ const addTokenBtn = document.getElementById('addTokenBtn');
 const tokensLayer = document.getElementById('tokensLayer');
 const vttBoard = document.getElementById('vttBoard');
 const gridSnapPreview = document.getElementById('gridSnapPreview');
+const selectionBox = document.getElementById('selectionBox');
 
 const effectSearchInput = document.getElementById('effectSearchInput');
 const effectsCatalogList = document.getElementById('effectsCatalogList');
+const gmActiveConditionsBox = document.getElementById('gmActiveConditionsBox');
+const activeTokenConditionsList = document.getElementById('activeTokenConditionsList');
 const targetingHintBanner = document.getElementById('targetingHintBanner');
 const targetingHintText = document.getElementById('targetingHintText');
 const cancelTargetingBtn = document.getElementById('cancelTargetingBtn');
@@ -1855,40 +1822,45 @@ const tableChatForm = document.getElementById('tableChatForm');
 const tableChatInput = document.getElementById('tableChatInput');
 
 let vttTokens = [];
+let selectedTokenIds = new Set();
 let campaignMembersCache = [];
 let campaignAssetsCache = [];
 let realtimeChannel = null;
 
 let isTargeting = false;
-let selectedEffectId = 'CORTE';
+let selectedEffectId = 'AGARRADO';
 let targetedToken = null;
 let pendingSavePayload = null;
 let alertTimeout = null;
 
-// Estado da Régua Tática
 let isRulerActive = false;
 let rulerShape = 'line';
 let rulerDrawing = false;
 let rulerStart = null;
 let rulerEnd = null;
 
+let isDrawingActive = false;
+
 function switchLeftSidebarTab(tabName) {
   dockTabTokens.classList.toggle('dock-active', tabName === 'tokens');
   dockTabEffects.classList.toggle('dock-active', tabName === 'effects');
   dockTabRuler.classList.toggle('dock-active', tabName === 'ruler');
+  if (dockTabDraw) dockTabDraw.classList.toggle('dock-active', tabName === 'draw');
 
   sidebarTokensView.classList.toggle('hidden', tabName !== 'tokens');
   sidebarEffectsView.classList.toggle('hidden', tabName !== 'effects');
   sidebarRulerView.classList.toggle('hidden', tabName !== 'ruler');
+  if (sidebarDrawView) sidebarDrawView.classList.toggle('hidden', tabName !== 'draw');
 
-  if (tabName !== 'ruler' && isRulerActive) {
-    setRulerActive(false);
-  }
+  if (tabName !== 'ruler' && isRulerActive) setRulerActive(false);
+  if (tabName !== 'draw' && isDrawingActive) setDrawActive(false);
+  if (tabName !== 'effects' && isTargeting) cancelTargetingMode();
 }
 
 dockTabTokens.addEventListener('click', () => switchLeftSidebarTab('tokens'));
 dockTabEffects.addEventListener('click', () => switchLeftSidebarTab('effects'));
 dockTabRuler.addEventListener('click', () => switchLeftSidebarTab('ruler'));
+if (dockTabDraw) dockTabDraw.addEventListener('click', () => switchLeftSidebarTab('draw'));
 
 leaveTableBtn.addEventListener('click', async () => {
   if (realtimeChannel && supabaseClient) {
@@ -1897,6 +1869,8 @@ leaveTableBtn.addEventListener('click', async () => {
   }
   cancelTargetingMode();
   setRulerActive(false);
+  setDrawActive(false);
+  selectedTokenIds.clear();
   vttWorkspace.classList.add('hidden');
   mainHeader.classList.remove('hidden');
   worldCanvas.classList.remove('hidden');
@@ -1921,9 +1895,12 @@ async function openVttTable(campaign) {
 
   gmMapBox.classList.toggle('hidden', !isGM);
   gmDockGroup.classList.toggle('hidden', !isGM);
+  if (gmActiveConditionsBox) gmActiveConditionsBox.classList.toggle('hidden', !isGM);
   document.getElementById('tabGrimoireHistoryBtn').classList.toggle('hidden', !isGM);
   document.getElementById('gmGalleryUploadRow').classList.toggle('hidden', !isGM);
 
+  selectedTokenIds.clear();
+  drawStrokes = [];
   switchLeftSidebarTab('tokens');
   renderEffectsCatalog();
   populateEffectSelect();
@@ -1973,7 +1950,7 @@ window.spawnSavedCharacter = async function (charId) {
 };
 
 // =========================================================
-// 13. CATÁLOGO VISUAL DE EFEITOS & MIRA NO TABULEIRO
+// 13. CATÁLOGO VISUAL DE CONDIÇÕES, MIRA & REMOÇÃO PELO MESTRE
 // =========================================================
 function populateEffectSelect() {
   effectTypeSelect.innerHTML = EFFECTS_CATALOG.map(
@@ -2011,19 +1988,87 @@ function renderEffectsCatalog(filterTerm = '') {
     .join('');
 }
 
+function renderActiveConditionsManager() {
+  if (!activeTokenConditionsList) return;
+  const isGM = selectedCampaign?.role === 'gm';
+  if (gmActiveConditionsBox) gmActiveConditionsBox.classList.toggle('hidden', !isGM);
+  if (!isGM) return;
+
+  const affected = vttTokens.filter((t) => Array.isArray(t.conditions) && t.conditions.length > 0);
+  if (!affected.length) {
+    activeTokenConditionsList.innerHTML = `<span class="tool-tip">Nenhum token com condição ativa no momento.</span>`;
+    return;
+  }
+
+  activeTokenConditionsList.innerHTML = affected
+    .map(
+      (tok) => `
+      <div style="background:#130d1d; border:1px solid #3d2c4a; padding:6px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <strong style="font-size:9px; color:#f4b41a;">${escapeHtml(tok.name)}</strong>
+          <button type="button" class="pixel-btn btn-ghost" style="padding:2px 5px; font-size:7px;" onclick="clearAllConditionsFromToken('${tok.id}')">
+            Limpar
+          </button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:4px;">
+          ${tok.conditions
+            .map(
+              (c) => `
+              <button type="button" class="pixel-btn btn-crimson" style="padding:3px 6px; font-size:7px;" onclick="removeConditionFromToken('${tok.id}', '${escapeHtml(c)}')">
+                ${escapeHtml(c)} ✖
+              </button>
+            `
+            )
+            .join('')}
+        </div>
+      </div>
+    `
+    )
+    .join('');
+}
+
+window.removeConditionFromToken = async function (tokenId, condName) {
+  const token = vttTokens.find((t) => t.id === tokenId);
+  if (!token) return;
+  token.conditions = (token.conditions || []).filter((c) => c !== condName);
+  renderTokens();
+  appendLog(`✨ Mestre removeu [${condName}] de ${token.name}.`, true);
+  if (supabaseClient) {
+    await supabaseClient
+      .from('campaign_tokens')
+      .update({ conditions: token.conditions })
+      .eq('id', token.id);
+  }
+};
+
+window.clearAllConditionsFromToken = async function (tokenId) {
+  const token = vttTokens.find((t) => t.id === tokenId);
+  if (!token) return;
+  token.conditions = [];
+  renderTokens();
+  appendLog(`✨ Mestre removeu todas as condições de ${token.name}.`, true);
+  if (supabaseClient) {
+    await supabaseClient
+      .from('campaign_tokens')
+      .update({ conditions: [] })
+      .eq('id', token.id);
+  }
+};
+
 effectSearchInput.addEventListener('input', () => {
   renderEffectsCatalog(effectSearchInput.value);
 });
 
 window.startEffectTargeting = function (effectId) {
   if (isRulerActive) setRulerActive(false);
+  if (isDrawingActive) setDrawActive(false);
   selectedEffectId = effectId;
   isTargeting = true;
   const ef = getEffectById(effectId);
 
   renderEffectsCatalog(effectSearchInput.value);
   vttBoard.classList.add('targeting-cursor');
-  targetingHintText.textContent = `🎯 Efeito [${ef.name}]: clique sobre o token alvo no tabuleiro!`;
+  targetingHintText.textContent = `🎯 Condição [${ef.name}]: clique sobre o token alvo no tabuleiro!`;
   targetingHintBanner.classList.remove('hidden');
 };
 
@@ -2093,13 +2138,12 @@ targetEffectForm.addEventListener('submit', async (e) => {
 
   targetModal.classList.add('hidden');
   appendLog(
-    `🎯 ${senderName} lançou [${ef.name}] em ${targetedToken.name} (CD ${dc} ${saveAttr}${hasDisadvantage ? ' • COM DESVANTAGEM' : ''}).`,
+    `🎯 ${senderName} aplicou [${ef.name}] em ${targetedToken.name} (CD ${dc} ${saveAttr}${hasDisadvantage ? ' • COM DESVANTAGEM' : ''}).`,
     true
   );
 
   await broadcastTableEvent(payload);
 
-  // Se o token alvo pertence ao próprio usuário local ou não tem dono específico no modo offline, abre direto
   if (!supabaseClient || !targetedToken.owner_id || targetedToken.owner_id === currentUser.id) {
     openIncomingSaveModal(payload);
   }
@@ -2118,7 +2162,7 @@ function openIncomingSaveModal(payload) {
     </div>
   `;
 
-  saveCheckDesc.innerHTML = `<strong>${escapeHtml(payload.senderName)}</strong> atingiu <strong>${escapeHtml(payload.targetTokenName)}</strong> com <strong>${escapeHtml(ef.name)}</strong>! Faça o teste obrigatório de <strong>${escapeHtml(payload.saveAttr)}</strong> contra <strong>CD ${payload.dc}</strong>.`;
+  saveCheckDesc.innerHTML = `<strong>${escapeHtml(payload.senderName)}</strong> desafiou <strong>${escapeHtml(payload.targetTokenName)}</strong> com <strong>${escapeHtml(ef.name)}</strong>! Faça o teste obrigatório de <strong>${escapeHtml(payload.saveAttr)}</strong> contra <strong>CD ${payload.dc}</strong>.`;
 
   disadvantageAlertBox.classList.toggle('hidden', !payload.disadvantage);
   saveModInput.value = 0;
@@ -2178,7 +2222,6 @@ rollSaveBtn.addEventListener('click', async () => {
 
   appendLog(`🎲 ${resultText}`, !passed);
 
-  // Dispara animação visual no tabuleiro
   const targetTok = vttTokens.find((t) => t.id === pendingSavePayload.targetTokenId);
   if (targetTok) {
     triggerTokenVfx(targetTok, ef.id);
@@ -2244,6 +2287,8 @@ function showGlobalAlert(icon, title, subtitle) {
 // =========================================================
 const vfxCanvas = document.getElementById('vfxCanvas');
 const vfxCtx = vfxCanvas.getContext('2d');
+const drawCanvas = document.getElementById('drawCanvas');
+const drawCtx = drawCanvas ? drawCanvas.getContext('2d') : null;
 const activeVfx = [];
 
 function resizeBoardCanvases() {
@@ -2253,6 +2298,11 @@ function resizeBoardCanvases() {
   vfxCanvas.height = h;
   rulerCanvas.width = w;
   rulerCanvas.height = h;
+  if (drawCanvas) {
+    drawCanvas.width = w;
+    drawCanvas.height = h;
+    redrawAllStrokes();
+  }
   drawRulerOverlay();
 }
 
@@ -2272,7 +2322,6 @@ function triggerTokenVfx(token, effectId) {
     cx,
     cy,
     sizePx,
-    effectId,
     color: ef.color,
     frame: 0,
     maxFrames: 36,
@@ -2287,45 +2336,15 @@ function renderVfxLoop() {
       const fx = activeVfx[i];
       fx.frame++;
       const t = fx.frame / fx.maxFrames;
-      const alpha = 1 - t;
 
       vfxCtx.save();
-      vfxCtx.globalAlpha = alpha;
-
-      if (fx.effectId === 'CORTE') {
-        vfxCtx.strokeStyle = '#ffffff';
-        vfxCtx.lineWidth = 4;
-        vfxCtx.beginPath();
-        vfxCtx.moveTo(fx.cx - fx.sizePx * 0.6, fx.cy - fx.sizePx * 0.6);
-        vfxCtx.lineTo(fx.cx + fx.sizePx * 0.6, fx.cy + fx.sizePx * 0.6);
-        vfxCtx.stroke();
-
-        vfxCtx.strokeStyle = '#e63946';
-        vfxCtx.lineWidth = 3;
-        vfxCtx.beginPath();
-        vfxCtx.moveTo(fx.cx + fx.sizePx * 0.5, fx.cy - fx.sizePx * 0.5);
-        vfxCtx.lineTo(fx.cx - fx.sizePx * 0.5, fx.cy + fx.sizePx * 0.5);
-        vfxCtx.stroke();
-      } else if (fx.effectId === 'FLECHA') {
-        const offset = (1 - t) * 70;
-        vfxCtx.strokeStyle = '#f4b41a';
-        vfxCtx.lineWidth = 3;
-        vfxCtx.beginPath();
-        vfxCtx.moveTo(fx.cx - offset - 22, fx.cy - offset - 22);
-        vfxCtx.lineTo(fx.cx - offset, fx.cy - offset);
-        vfxCtx.stroke();
-
-        vfxCtx.fillStyle = '#ffffff';
-        vfxCtx.fillRect(fx.cx - offset - 2, fx.cy - offset - 2, 5, 5);
-      } else {
-        vfxCtx.strokeStyle = fx.color;
-        vfxCtx.lineWidth = 3;
-        const radius = fx.sizePx * 0.4 + t * 24;
-        vfxCtx.beginPath();
-        vfxCtx.arc(fx.cx, fx.cy, radius, 0, Math.PI * 2);
-        vfxCtx.stroke();
-      }
-
+      vfxCtx.globalAlpha = 1 - t;
+      vfxCtx.strokeStyle = fx.color;
+      vfxCtx.lineWidth = 3;
+      const radius = fx.sizePx * 0.4 + t * 24;
+      vfxCtx.beginPath();
+      vfxCtx.arc(fx.cx, fx.cy, radius, 0, Math.PI * 2);
+      vfxCtx.stroke();
       vfxCtx.restore();
 
       if (fx.frame >= fx.maxFrames) {
@@ -2338,7 +2357,7 @@ function renderVfxLoop() {
 renderVfxLoop();
 
 // =========================================================
-// 15. RÉGUA TÁTICA (LINHA, CÍRCULO E CUBO)
+// 15. RÉGUA TÁTICA (DE CIMA DO TOKEN & TRAVA OUTRAS AÇÕES)
 // =========================================================
 const toggleRulerBtn = document.getElementById('toggleRulerBtn');
 const rulerShapeBtns = document.querySelectorAll('.ruler-shape-btn');
@@ -2351,9 +2370,14 @@ const rCtx = rulerCanvas.getContext('2d');
 
 function setRulerActive(active) {
   isRulerActive = active;
-  if (active) cancelTargetingMode();
+  if (active) {
+    cancelTargetingMode();
+    if (isDrawingActive) setDrawActive(false);
+    selectedTokenIds.clear();
+    updateSelectionVisuals();
+  }
   vttBoard.classList.toggle('ruler-cursor', active);
-  toggleRulerBtn.textContent = active ? '🟢 Régua Ativa (Arraste no Mapa)' : '📏 Ativar Régua';
+  toggleRulerBtn.textContent = active ? '🟢 Régua Ativa (Arraste de Qualquer Lugar)' : '📏 Ativar Régua';
   toggleRulerBtn.classList.toggle('btn-crimson', active);
   toggleRulerBtn.classList.toggle('btn-gold', !active);
 }
@@ -2387,41 +2411,6 @@ function snapPointToGridCenter(px, py) {
   const gy = Math.floor(py / GRID_SIZE) * GRID_SIZE + GRID_SIZE / 2;
   return { x: gx, y: gy };
 }
-
-vttBoard.addEventListener('mousedown', (e) => {
-  if (!isRulerActive) return;
-  if (e.target.closest('.map-token')) return;
-
-  const rect = vttBoard.getBoundingClientRect();
-  const pt = snapPointToGridCenter(e.clientX - rect.left, e.clientY - rect.top);
-  rulerDrawing = true;
-  rulerStart = pt;
-  rulerEnd = pt;
-  drawRulerOverlay();
-});
-
-window.addEventListener('mousemove', (e) => {
-  if (!rulerDrawing || !isRulerActive) return;
-  const rect = vttBoard.getBoundingClientRect();
-  const rawX = Math.max(0, Math.min(rect.width - 1, e.clientX - rect.left));
-  const rawY = Math.max(0, Math.min(rect.height - 1, e.clientY - rect.top));
-  rulerEnd = snapPointToGridCenter(rawX, rawY);
-  drawRulerOverlay();
-});
-
-window.addEventListener('mouseup', async () => {
-  if (!rulerDrawing) return;
-  rulerDrawing = false;
-  if (rulerStart && rulerEnd && shareRulerCheck.checked) {
-    await broadcastTableEvent({
-      type: 'ruler_sync',
-      shape: rulerShape,
-      start: rulerStart,
-      end: rulerEnd,
-      author: selectedCampaign?.myCharName || userProfile.display_name || 'Jogador',
-    });
-  }
-});
 
 function drawRulerOverlay(remoteData = null) {
   if (!rulerCanvas.width) return;
@@ -2476,7 +2465,6 @@ function drawRulerOverlay(remoteData = null) {
     rCtx.strokeRect(minX, minY, sidePx, sidePx);
   }
 
-  // Etiqueta flutuante com a medida
   const tagText = remoteData ? `${remoteData.author}: ${meters}m` : `${meters} m (${squares}q)`;
   rCtx.font = 'bold 12px monospace';
   const tw = rCtx.measureText(tagText).width + 12;
@@ -2495,8 +2483,242 @@ function drawRulerOverlay(remoteData = null) {
 }
 
 // =========================================================
-// 16. TOKENS NO TABULEIRO (SEM NOME, SNAP NA GRADE, TAMANHO & EXCLUIR)
+// 15B. DESENHO LIVRE NO MAPA COM CORES
 // =========================================================
+const toggleDrawBtn = document.getElementById('toggleDrawBtn');
+const drawColorPicker = document.getElementById('drawColorPicker');
+const drawSwatches = document.querySelectorAll('.draw-swatch');
+const drawSizeBtns = document.querySelectorAll('.draw-size-btn');
+const undoDrawBtn = document.getElementById('undoDrawBtn');
+const clearDrawBtn = document.getElementById('clearDrawBtn');
+
+let drawColor = '#f4b41a';
+let drawBrushSize = 4;
+let drawStrokes = [];
+let currentStroke = null;
+
+function setDrawActive(active) {
+  isDrawingActive = active;
+  if (active) {
+    cancelTargetingMode();
+    if (isRulerActive) setRulerActive(false);
+    selectedTokenIds.clear();
+    updateSelectionVisuals();
+  }
+  vttBoard.classList.toggle('draw-cursor', active);
+  if (toggleDrawBtn) {
+    toggleDrawBtn.textContent = active ? '🟢 Pincel Ativo (Arraste no Mapa)' : '🖌️ Ativar Pincel';
+    toggleDrawBtn.classList.toggle('btn-crimson', active);
+    toggleDrawBtn.classList.toggle('btn-gold', !active);
+  }
+}
+
+if (toggleDrawBtn) {
+  toggleDrawBtn.addEventListener('click', () => setDrawActive(!isDrawingActive));
+}
+
+if (drawColorPicker) {
+  drawColorPicker.addEventListener('input', () => {
+    drawColor = drawColorPicker.value;
+    drawSwatches.forEach((s) => s.classList.toggle('active', s.dataset.color.toLowerCase() === drawColor.toLowerCase()));
+  });
+}
+
+drawSwatches.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    drawColor = btn.dataset.color;
+    if (drawColorPicker) drawColorPicker.value = drawColor;
+    drawSwatches.forEach((s) => s.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+drawSizeBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    drawBrushSize = parseInt(btn.dataset.brush, 10) || 4;
+    drawSizeBtns.forEach((b) => {
+      b.classList.remove('active', 'btn-gold');
+      b.classList.add('btn-ghost');
+    });
+    btn.classList.add('active', 'btn-gold');
+    btn.classList.remove('btn-ghost');
+  });
+});
+
+function renderSingleStroke(stroke) {
+  if (!drawCtx || !stroke || stroke.points.length < 1) return;
+  drawCtx.save();
+  drawCtx.strokeStyle = stroke.color;
+  drawCtx.lineWidth = stroke.size;
+  drawCtx.lineCap = 'round';
+  drawCtx.lineJoin = 'round';
+  drawCtx.beginPath();
+  drawCtx.moveTo(stroke.points[0].x, stroke.points[0].y);
+  for (let i = 1; i < stroke.points.length; i++) {
+    drawCtx.lineTo(stroke.points[i].x, stroke.points[i].y);
+  }
+  drawCtx.stroke();
+  drawCtx.restore();
+}
+
+function redrawAllStrokes() {
+  if (!drawCtx || !drawCanvas) return;
+  drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+  drawStrokes.forEach(renderSingleStroke);
+  if (currentStroke) renderSingleStroke(currentStroke);
+}
+
+if (undoDrawBtn) {
+  undoDrawBtn.addEventListener('click', async () => {
+    if (!drawStrokes.length) return;
+    drawStrokes.pop();
+    redrawAllStrokes();
+    await broadcastTableEvent({ type: 'draw_sync_all', strokes: drawStrokes });
+  });
+}
+
+if (clearDrawBtn) {
+  clearDrawBtn.addEventListener('click', async () => {
+    drawStrokes = [];
+    currentStroke = null;
+    redrawAllStrokes();
+    await broadcastTableEvent({ type: 'draw_clear' });
+  });
+}
+
+// =========================================================
+// 16. TOKENS NO TABULEIRO (SELEÇÃO EM CAIXA & MOVER EM GRUPO)
+// =========================================================
+let isSelectingMarquee = false;
+let marqueeStart = null;
+
+vttBoard.addEventListener('mousedown', (e) => {
+  const rect = vttBoard.getBoundingClientRect();
+  const relX = Math.max(0, Math.min(rect.width - 1, e.clientX - rect.left));
+  const relY = Math.max(0, Math.min(rect.height - 1, e.clientY - rect.top));
+
+  // 1. Modo Régua: funciona de qualquer lugar, inclusive em cima de tokens
+  if (isRulerActive) {
+    const pt = snapPointToGridCenter(relX, relY);
+    rulerDrawing = true;
+    rulerStart = pt;
+    rulerEnd = pt;
+    drawRulerOverlay();
+    return;
+  }
+
+  // 2. Modo Desenho Livre
+  if (isDrawingActive) {
+    currentStroke = { color: drawColor, size: drawBrushSize, points: [{ x: relX, y: relY }] };
+    renderSingleStroke(currentStroke);
+    return;
+  }
+
+  // 3. Seleção múltipla em caixa no espaço vazio do tabuleiro
+  if (isTargeting || e.target.closest('.map-token')) return;
+
+  isSelectingMarquee = true;
+  marqueeStart = { x: relX, y: relY };
+  if (selectionBox) {
+    selectionBox.style.left = `${relX}px`;
+    selectionBox.style.top = `${relY}px`;
+    selectionBox.style.width = '0px';
+    selectionBox.style.height = '0px';
+    selectionBox.classList.remove('hidden');
+  }
+});
+
+window.addEventListener('mousemove', (e) => {
+  const rect = vttBoard.getBoundingClientRect();
+  const relX = Math.max(0, Math.min(rect.width - 1, e.clientX - rect.left));
+  const relY = Math.max(0, Math.min(rect.height - 1, e.clientY - rect.top));
+
+  if (rulerDrawing && isRulerActive) {
+    rulerEnd = snapPointToGridCenter(relX, relY);
+    drawRulerOverlay();
+    return;
+  }
+
+  if (currentStroke && isDrawingActive) {
+    currentStroke.points.push({ x: relX, y: relY });
+    redrawAllStrokes();
+    return;
+  }
+
+  if (isSelectingMarquee && marqueeStart) {
+    const minX = Math.min(marqueeStart.x, relX);
+    const minY = Math.min(marqueeStart.y, relY);
+    const width = Math.abs(relX - marqueeStart.x);
+    const height = Math.abs(relY - marqueeStart.y);
+
+    if (selectionBox) {
+      selectionBox.style.left = `${minX}px`;
+      selectionBox.style.top = `${minY}px`;
+      selectionBox.style.width = `${width}px`;
+      selectionBox.style.height = `${height}px`;
+    }
+
+    const isGM = selectedCampaign?.role === 'gm';
+    selectedTokenIds.clear();
+    vttTokens.forEach((tok) => {
+      const canManage = isGM || !tok.owner_id || tok.owner_id === currentUser?.id;
+      if (!canManage) return;
+      const sizePx = (tok.grid_units || 1) * GRID_SIZE;
+      const intersects =
+        tok.x < minX + width &&
+        tok.x + sizePx > minX &&
+        tok.y < minY + height &&
+        tok.y + sizePx > minY;
+      if (intersects) selectedTokenIds.add(tok.id);
+    });
+    updateSelectionVisuals();
+  }
+});
+
+window.addEventListener('mouseup', async () => {
+  if (rulerDrawing) {
+    rulerDrawing = false;
+    if (rulerStart && rulerEnd && shareRulerCheck.checked) {
+      await broadcastTableEvent({
+        type: 'ruler_sync',
+        shape: rulerShape,
+        start: rulerStart,
+        end: rulerEnd,
+        author: selectedCampaign?.myCharName || userProfile.display_name || 'Jogador',
+      });
+    }
+  }
+
+  if (currentStroke) {
+    const finished = currentStroke;
+    currentStroke = null;
+    if (finished.points.length > 1) {
+      drawStrokes.push(finished);
+      await broadcastTableEvent({ type: 'draw_stroke', stroke: finished });
+    }
+  }
+
+  if (isSelectingMarquee) {
+    isSelectingMarquee = false;
+    if (selectionBox) {
+      const w = parseFloat(selectionBox.style.width) || 0;
+      const h = parseFloat(selectionBox.style.height) || 0;
+      if (w < 5 && h < 5) {
+        selectedTokenIds.clear();
+        updateSelectionVisuals();
+      }
+      selectionBox.classList.add('hidden');
+    }
+    marqueeStart = null;
+  }
+});
+
+function updateSelectionVisuals() {
+  document.querySelectorAll('.map-token').forEach((el) => {
+    el.classList.toggle('token-selected', selectedTokenIds.has(el.dataset.tokenId));
+  });
+}
+
 function snapCoordinateToGrid(rawPx, gridUnits, maxBoardPx) {
   const tokenPx = gridUnits * GRID_SIZE;
   const maxAllowed = Math.max(0, Math.floor((maxBoardPx - tokenPx) / GRID_SIZE) * GRID_SIZE);
@@ -2516,12 +2738,15 @@ async function loadTokensFromDb() {
     .eq('campaign_id', selectedCampaign.id)
     .order('created_at', { ascending: true });
 
-  vttTokens = (data || []).map((t) => ({
-    ...t,
-    grid_units: Math.max(1, Math.min(4, parseInt(t.size, 10) || 1)),
-    x: snapCoordinateToGrid(t.x || 0, Math.max(1, Math.min(4, parseInt(t.size, 10) || 1)), vttBoard.clientWidth || 800),
-    y: snapCoordinateToGrid(t.y || 0, Math.max(1, Math.min(4, parseInt(t.size, 10) || 1)), vttBoard.clientHeight || 560),
-  }));
+  vttTokens = (data || []).map((t) => {
+    const units = Math.max(1, Math.min(4, parseInt(t.size, 10) || 1));
+    return {
+      ...t,
+      grid_units: units,
+      x: snapCoordinateToGrid(t.x || 0, units, vttBoard.clientWidth || 800),
+      y: snapCoordinateToGrid(t.y || 0, units, vttBoard.clientHeight || 560),
+    };
+  });
   renderTokens();
 }
 
@@ -2562,7 +2787,6 @@ async function createTokenOnBoard(name, imageUrl) {
     return;
   }
 
-  // Tenta inserir com coluna size e owner_id; se o schema não tiver alguma delas, faz fallback limpo
   let { data, error } = await supabaseClient
     .from('campaign_tokens')
     .insert([{ ...newToken, size: 1 }])
@@ -2615,6 +2839,8 @@ function renderTokens() {
 
     const el = document.createElement('div');
     el.className = 'map-token';
+    el.dataset.tokenId = token.id;
+    if (selectedTokenIds.has(token.id)) el.classList.add('token-selected');
     if (conditions.length > 0) el.classList.add('has-condition');
     if (conditions.includes('Invisível')) el.classList.add('cond-invisivel');
     if (conditions.includes('Petrificado')) el.classList.add('cond-petrificado');
@@ -2626,7 +2852,6 @@ function renderTokens() {
     el.style.height = `${sizePx}px`;
     el.title = `${token.name} (${units}×${units} quad.)`;
 
-    // Apenas o token visual (sem nome no mapa)
     const avatar = document.createElement('div');
     avatar.className = 'token-avatar';
     if (token.image_url && !token.image_url.startsWith('blob:')) {
@@ -2639,7 +2864,6 @@ function renderTokens() {
     }
     el.appendChild(avatar);
 
-    // Controles de tamanho (- / +) para adequar aos quadrados
     const sizeControls = document.createElement('div');
     sizeControls.className = 'token-size-controls';
 
@@ -2667,7 +2891,6 @@ function renderTokens() {
     sizeControls.appendChild(growBtn);
     el.appendChild(sizeControls);
 
-    // Botão para apagar o próprio token (ou qualquer token se for Mestre)
     if (canManageToken) {
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
@@ -2681,7 +2904,6 @@ function renderTokens() {
       el.appendChild(delBtn);
     }
 
-    // Condições ativas abaixo do token
     if (conditions.length > 0) {
       const condBox = document.createElement('div');
       condBox.className = 'token-conditions';
@@ -2693,14 +2915,7 @@ function renderTokens() {
         if (canManageToken) {
           pill.addEventListener('click', async (e) => {
             e.stopPropagation();
-            token.conditions = token.conditions.filter((c) => c !== cond);
-            renderTokens();
-            if (supabaseClient) {
-              await supabaseClient
-                .from('campaign_tokens')
-                .update({ conditions: token.conditions })
-                .eq('id', token.id);
-            }
+            await removeConditionFromToken(token.id, cond);
           });
         }
         condBox.appendChild(pill);
@@ -2708,7 +2923,6 @@ function renderTokens() {
       el.appendChild(condBox);
     }
 
-    // Clique para selecionar alvo de efeito
     el.addEventListener('click', (e) => {
       if (isTargeting) {
         e.stopPropagation();
@@ -2716,10 +2930,11 @@ function renderTokens() {
       }
     });
 
-    // Arrastar com travamento obrigatório nos quadrados da grade
     enableGridSnappedDrag(el, token);
     tokensLayer.appendChild(el);
   });
+
+  renderActiveConditionsManager();
 }
 
 async function resizeTokenGridUnits(token, delta) {
@@ -2745,14 +2960,27 @@ function enableGridSnappedDrag(el, token) {
   let moved = false;
   let offsetX = 0;
   let offsetY = 0;
+  let groupStartPositions = new Map();
 
   el.addEventListener('mousedown', (e) => {
     if (e.target.closest('button') || e.target.closest('.condition-pill')) return;
-    if (isTargeting || isRulerActive) return;
+    if (isTargeting || isRulerActive || isDrawingActive) return;
 
     dragging = true;
     moved = false;
     el.classList.add('dragging-now');
+
+    if (!selectedTokenIds.has(token.id)) {
+      selectedTokenIds.clear();
+      updateSelectionVisuals();
+    }
+
+    groupStartPositions.clear();
+    const idsToMove = selectedTokenIds.size > 1 ? Array.from(selectedTokenIds) : [token.id];
+    idsToMove.forEach((id) => {
+      const t = vttTokens.find((item) => item.id === id);
+      if (t) groupStartPositions.set(id, { x: t.x, y: t.y });
+    });
 
     const rect = el.getBoundingClientRect();
     offsetX = e.clientX - rect.left;
@@ -2776,10 +3004,18 @@ function enableGridSnappedDrag(el, token) {
     const rawX = Math.max(0, Math.min(boardRect.width - sizePx, e.clientX - boardRect.left - offsetX));
     const rawY = Math.max(0, Math.min(boardRect.height - sizePx, e.clientY - boardRect.top - offsetY));
 
-    el.style.left = `${rawX}px`;
-    el.style.top = `${rawY}px`;
+    const anchorStart = groupStartPositions.get(token.id) || { x: token.x, y: token.y };
+    const deltaX = rawX - anchorStart.x;
+    const deltaY = rawY - anchorStart.y;
 
-    // Pré-visualiza o quadrado exato onde o token será travado
+    groupStartPositions.forEach((startPos, id) => {
+      const domEl = tokensLayer.querySelector(`[data-token-id="${id}"]`);
+      if (domEl) {
+        domEl.style.left = `${Math.max(0, startPos.x + deltaX)}px`;
+        domEl.style.top = `${Math.max(0, startPos.y + deltaY)}px`;
+      }
+    });
+
     const snapX = snapCoordinateToGrid(rawX, units, boardRect.width);
     const snapY = snapCoordinateToGrid(rawY, units, boardRect.height);
     gridSnapPreview.style.left = `${snapX}px`;
@@ -2795,29 +3031,37 @@ function enableGridSnappedDrag(el, token) {
     if (!moved) return;
 
     const boardRect = vttBoard.getBoundingClientRect();
-    const units = Math.max(1, Math.min(4, token.grid_units || 1));
+    const anchorStart = groupStartPositions.get(token.id) || { x: token.x, y: token.y };
     const currentRawX = parseFloat(el.style.left) || 0;
     const currentRawY = parseFloat(el.style.top) || 0;
+    const deltaX = currentRawX - anchorStart.x;
+    const deltaY = currentRawY - anchorStart.y;
 
-    // Obriga o boneco a ficar exatamente dentro do quadrado correspondente
-    const finalX = snapCoordinateToGrid(currentRawX, units, boardRect.width);
-    const finalY = snapCoordinateToGrid(currentRawY, units, boardRect.height);
+    for (const [id, startPos] of groupStartPositions.entries()) {
+      const tok = vttTokens.find((t) => t.id === id);
+      if (!tok) continue;
+      const units = Math.max(1, Math.min(4, tok.grid_units || 1));
+      tok.x = snapCoordinateToGrid(startPos.x + deltaX, units, boardRect.width);
+      tok.y = snapCoordinateToGrid(startPos.y + deltaY, units, boardRect.height);
 
-    token.x = finalX;
-    token.y = finalY;
-    el.style.left = `${finalX}px`;
-    el.style.top = `${finalY}px`;
+      const domEl = tokensLayer.querySelector(`[data-token-id="${id}"]`);
+      if (domEl) {
+        domEl.style.left = `${tok.x}px`;
+        domEl.style.top = `${tok.y}px`;
+      }
 
-    if (supabaseClient) {
-      await supabaseClient
-        .from('campaign_tokens')
-        .update({ x: finalX, y: finalY })
-        .eq('id', token.id);
+      if (supabaseClient) {
+        await supabaseClient
+          .from('campaign_tokens')
+          .update({ x: tok.x, y: tok.y })
+          .eq('id', tok.id);
+      }
     }
   });
 }
 
 async function deleteToken(tokenId) {
+  selectedTokenIds.delete(tokenId);
   vttTokens = vttTokens.filter((t) => t.id !== tokenId);
   renderTokens();
   if (supabaseClient) {
@@ -3279,6 +3523,15 @@ function subscribeRealtimeTable(campaignId) {
           drawRulerOverlay(ev);
         } else if (ev.type === 'ruler_clear') {
           rCtx.clearRect(0, 0, rulerCanvas.width, rulerCanvas.height);
+        } else if (ev.type === 'draw_stroke' && ev.stroke) {
+          drawStrokes.push(ev.stroke);
+          renderSingleStroke(ev.stroke);
+        } else if (ev.type === 'draw_sync_all' && Array.isArray(ev.strokes)) {
+          drawStrokes = ev.strokes;
+          redrawAllStrokes();
+        } else if (ev.type === 'draw_clear') {
+          drawStrokes = [];
+          redrawAllStrokes();
         }
       }
     )

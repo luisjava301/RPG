@@ -2087,3 +2087,52 @@ section {
     display: none;
   }
 }
+
+/* Camada de desenho e bloqueio de tokens durante régua/pincel */
+.board-overlay-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+#vttBoard.ruler-cursor #tokensLayer,
+#vttBoard.ruler-cursor .map-token,
+#vttBoard.draw-cursor #tokensLayer,
+#vttBoard.draw-cursor .map-token {
+  pointer-events: none !important;
+}
+
+#vttBoard.draw-cursor {
+  cursor: crosshair;
+}
+
+/* Paleta de cores do pincel */
+.draw-swatch {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #1b1326;
+  cursor: pointer;
+  padding: 0;
+}
+
+.draw-swatch.active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px #f4b41a;
+}
+
+/* Seleção múltipla (arrastar caixa no mapa) */
+.selection-marquee-box {
+  position: absolute;
+  border: 2px dashed #2ec4b6;
+  background: rgba(46, 196, 182, 0.18);
+  pointer-events: none;
+  z-index: 15;
+}
+
+.map-token.token-selected {
+  outline: 2px solid #2ec4b6;
+  box-shadow: 0 0 10px rgba(46, 196, 182, 0.85);
+}
