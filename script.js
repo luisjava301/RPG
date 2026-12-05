@@ -914,13 +914,26 @@ function renderProfileHeader() {
   }
 }
 
+async function syncProfileToCampaignMembers() {
+  if (!supabaseClient || !currentUser) return;
+  await supabaseClient
+    .from('campaign_members')
+    .update({
+      character_name: userProfile.display_name,
+      avatar_url: userProfile.avatar_url,
+    })
+    .eq('user_id', currentUser.id)
+    .is('character_id', null);
+}
+
 saveProfileBtn.addEventListener('click', async () => {
   const newName = profileDisplayNameInput.value.trim() || 'Aventureiro';
   userProfile.display_name = newName;
   renderProfileHeader();
 
   if (!supabaseClient) {
-    localStorage.setItem('rp_profile', JSON.stringify(userProfile));
+    notifyIfOfflineStorage();
+    localStorage.setItem(`rp_profile_${currentUser.id}`, JSON.stringify(userProfile));
     editProfileDrawer.classList.add('hidden');
     return;
   }
@@ -937,6 +950,7 @@ saveProfileBtn.addEventListener('click', async () => {
   if (error) {
     alert(`Erro ao salvar perfil: ${error.message}`);
   } else {
+    await syncProfileToCampaignMembers();
     editProfileDrawer.classList.add('hidden');
   }
 });
@@ -952,11 +966,11 @@ profileAvatarInput.addEventListener('change', async () => {
   renderProfileHeader();
 
   if (!supabaseClient) {
-    localStorage.setItem('rp_profile', JSON.stringify(userProfile));
+    localStorage.setItem(`rp_profile_${currentUser.id}`, JSON.stringify(userProfile));
     return;
   }
 
-  await supabaseClient.from('profiles').upsert([
+  const { error } = await supabaseClient.from('profiles').upsert([
     {
       id: currentUser.id,
       display_name: userProfile.display_name,
@@ -964,6 +978,10 @@ profileAvatarInput.addEventListener('change', async () => {
       updated_at: new Date().toISOString(),
     },
   ]);
+
+  if (!error) {
+    await syncProfileToCampaignMembers();
+  }
 });
 
 // =========================================================
