@@ -1,8 +1,8 @@
 // =========================================================
 // 0. CONFIGURAÇÃO DO SUPABASE (COLE SUAS 2 CHAVES AQUI)
 // =========================================================
-const RAW_SUPABASE_URL = 'https://SEU-PROJETO.supabase.co';
-const SUPABASE_ANON_KEY = 'SUA_PUBLISHABLE_KEY_AQUI';
+const RAW_SUPABASE_URL = 'https://gcfhytakhwwjgquhqtzi.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_7SkmcdhYGzYCDEzcpqQL_w_Kh-G5HDn';
 
 const SUPABASE_URL = RAW_SUPABASE_URL.trim().replace(/\/rest\/v1\/?$/, '');
 const MAX_CAMPAIGN_IMAGES = 30;
