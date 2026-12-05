@@ -3049,6 +3049,19 @@ async function loadCampaignMembers() {
     return;
   }
 
+  // Sincroniza sua linha na campanha com o perfil atual se não estiver usando ficha de personagem
+  if (currentUser && userProfile) {
+    await supabaseClient
+      .from('campaign_members')
+      .update({
+        character_name: userProfile.display_name,
+        avatar_url: userProfile.avatar_url,
+      })
+      .eq('campaign_id', selectedCampaign.id)
+      .eq('user_id', currentUser.id)
+      .is('character_id', null);
+  }
+
   const { data } = await supabaseClient
     .from('campaign_members')
     .select('*')
@@ -3064,13 +3077,15 @@ async function loadCampaignMembers() {
 
   topPlayersStrip.innerHTML = approved
     .map((m) => {
-      const displayName = m.character_name || 'Aventureiro';
+      const isMe = m.user_id === currentUser?.id && !m.character_id;
+      const displayName = (isMe ? userProfile.display_name : m.character_name) || 'Aventureiro';
+      const avatarUrl = isMe ? userProfile.avatar_url : m.avatar_url;
       return `
         <div class="player-chip-slot ${m.role === 'gm' ? 'is-gm' : ''}">
           <div class="player-chip-avatar">
             ${
-              m.avatar_url && !m.avatar_url.startsWith('blob:')
-                ? `<img src="${escapeHtml(m.avatar_url)}" alt="${escapeHtml(displayName)}" />`
+              avatarUrl && !avatarUrl.startsWith('blob:')
+                ? `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(displayName)}" />`
                 : escapeHtml(displayName.slice(0, 2).toUpperCase())
             }
           </div>
@@ -3107,19 +3122,22 @@ async function loadCampaignMembers() {
   }
 
   approvedList.innerHTML = approved
-    .map(
-      (m) => `
+    .map((m) => {
+      const isMe = m.user_id === currentUser?.id && !m.character_id;
+      const displayName = (isMe ? userProfile.display_name : m.character_name) || 'Aventureiro';
+      const avatarUrl = isMe ? userProfile.avatar_url : m.avatar_url;
+      return `
       <div class="hub-item-card">
         <div class="hub-item-info">
           <div class="hub-thumb">
             ${
-              m.avatar_url && !m.avatar_url.startsWith('blob:')
-                ? `<img src="${escapeHtml(m.avatar_url)}" alt="" />`
-                : escapeHtml((m.character_name || 'AV').slice(0, 2).toUpperCase())
+              avatarUrl && !avatarUrl.startsWith('blob:')
+                ? `<img src="${escapeHtml(avatarUrl)}" alt="" />`
+                : escapeHtml(displayName.slice(0, 2).toUpperCase())
             }
           </div>
           <div>
-            <strong class="hub-item-title">${escapeHtml(m.character_name || 'Aventureiro')}</strong>
+            <strong class="hub-item-title">${escapeHtml(displayName)}</strong>
             <span class="hub-item-meta">${m.role === 'gm' ? 'Mestre da Mesa' : 'Aventureiro Autorizado'}</span>
           </div>
         </div>
@@ -3129,8 +3147,8 @@ async function loadCampaignMembers() {
             : ''
         }
       </div>
-    `
-    )
+    `;
+    })
     .join('');
 }
 
